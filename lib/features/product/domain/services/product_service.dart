@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stackfood_multivendor/common/enums/data_source_enum.dart';
 import 'package:stackfood_multivendor/common/models/product_model.dart';
 import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
@@ -21,6 +22,8 @@ class ProductService implements ProductServiceInterface {
   Future<Product?> getProductDetails({required int id, required bool isCampaign}) async {
     return await productRepositoryInterface.get(id.toString(), isCampaign: isCampaign);
   }
+
+
 
   @override
   List<bool> initializeCartAddonActiveList(Product? product, List<AddOn>? addOnIds) {
@@ -303,6 +306,31 @@ class ProductService implements ProductServiceInterface {
       }
     }
     return -1;
+  }
+
+  @override
+  Future<List<String>> getVariationQuantity({required int productId, required int categoryId}) async{
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    final key = "productId=$productId+categoryId=$categoryId";
+    print("send key = $key");
+   // print("This is key:--------------------------------------$key");
+    List<String>? variations = pref.getStringList(key);
+    print("This is variations: ---------------------------------------$variations");
+    if(variations!=null){
+      return variations;
+    }
+    else {
+      return [];
+    }
+  }
+
+  @override
+  setVariationQuantity({required int productId, required int categoryId, required qtySmall, required qtyMedium, required qtyLarge}) async{
+    final SharedPreferences pref = await SharedPreferences.getInstance();
+    final key = "productId=$productId+categoryId=$categoryId";
+    print("Received key = $key");
+    await pref.setStringList(key, [qtySmall.toString(),qtyMedium.toString(),qtyLarge.toString()]);
+    //print("-----------Product id = $productId, categoryId = $categoryId, quantityS = $qtySmall, quantityM = $qtyMedium, quantityL = $qtyLarge");
   }
 
 }

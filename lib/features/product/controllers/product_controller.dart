@@ -57,6 +57,48 @@ class ProductController extends GetxController implements GetxService {
 
   Product? _product;
   Product? get product => _product;
+  
+  List<String> variationQuantityList = [];
+
+  int quantitySmall = 0;
+  int quantityMedium = 0;
+  int quantityLarge = 0;
+
+  setVariationQuantity({required String type, required bool isIncrement, required productId,required categoryId})async{
+    if(isIncrement)
+    {
+      if(type=="Small"){quantitySmall++;}
+     else if(type=="Medium"){quantityMedium++;}
+     else{quantityLarge++;}
+      update();
+    }
+    else{
+      if(type=="Small"){if(quantitySmall!=0){quantitySmall--;}}
+      else if(type=="Medium"){if(quantityMedium!=0){quantityMedium--;}}
+      else{if(quantityLarge!=0){ quantityLarge--;}}
+      update();
+    }
+    await productServiceInterface.setVariationQuantity(productId: productId, categoryId: categoryId, qtySmall: quantitySmall, qtyMedium: quantityMedium, qtyLarge: quantityLarge);
+    update();
+  }
+
+  
+  getVariationQuantity({required int productId, required int categoryId})async{
+    variationQuantityList = await productServiceInterface.getVariationQuantity(productId: productId, categoryId: categoryId);
+    if(variationQuantityList.isEmpty){
+      quantitySmall = 0;
+      quantityMedium = 0;
+      quantityLarge = 0;
+      update();
+    }
+   else{
+      quantitySmall = int.parse(variationQuantityList[0]);
+      quantityMedium = int.parse(variationQuantityList[1]);
+      quantityLarge = int.parse(variationQuantityList[2]);
+      update();
+    }
+   //print("Here is the list: $variationQuantityList");
+  }
 
 
   void changeCanAddToCartProduct(bool status) {
