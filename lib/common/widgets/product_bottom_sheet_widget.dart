@@ -93,8 +93,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
       ),
       child: GetBuilder<ProductController>(builder: (productController) {
         product = productController.product;
-        // debugPrint("product category id ------------------------------------${product?.categoryId}");
-        // debugPrint("product id ------------------------------------${product?.id}");
         if (productController.product == null) {
           return const ProductBottomSheetShimmer();
         }
@@ -110,7 +108,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
         List<AddOn> addOnIdList = _getAddonIdList(product!, productController);
         List<AddOns> addOnsList = _getAddonList(product!, productController);
 
-        //debugPrint('===total : $addonsCost + (($variationPriceWithDiscount + $price) , $discount , $discountType ) * ${productController.quantity}');
         double priceWithAddonsVariationWithDiscount =
             addonsCost + (PriceConverter.convertWithDiscount(variationPrice + price, discount, discountType)! * productController.quantity!);
         double priceWithAddonsVariation = ((price + variationPrice) * productController.quantity!) + addonsCost;
@@ -338,10 +335,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                         bottom: (product!.variations != null && product!.variations!.isNotEmpty) ? Dimensions.paddingSizeLarge : 0),
                                     itemBuilder: (context, index) {
                                       int selectedCount = 0;
-                                      // debugPrint("product category id ------------------------------------${product?.categoryId}");
-                                      // debugPrint("product name ------------------------------------${product?.name}");
-                                      // debugPrint("product id ------------------------------------${product?.id}");
-                                      //print("product quantity limit ------------------------------------${product?.cartQuantityLimit}");
                                       if (product!.variations![index].required!) {
                                         for (var value in productController.selectedVariations[index]) {
                                           if (value == true) {
@@ -436,8 +429,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                     : product!.variations![index].variationValues!.length
                                                 : product!.variations![index].variationValues!.length,
                                             itemBuilder: (context, i) {
-                                              // print("------vv------------${product!.variations![index].variationValues![i].level!.trim()}");
-
                                               if (i == 4 && productController.collapseVariation[index]) {
                                                 return Padding(
                                                   padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
@@ -454,13 +445,17 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                   ),
                                                 );
                                               } else {
+                                                bool hasValidSizeVariations = product!.variations![index].variationValues!
+                                                    .every((value) => ['small', 'medium', 'large'].contains(value.level!.trim().toLowerCase()));
+
+                                                bool variationValidLength = product!.variations![index].variationValues!.length <= 3 ? true : false;
+
                                                 String variationType = product!.variations![index].variationValues![i].level!.trim();
                                                 int variationIndex = variationType == "Small"
                                                     ? 1
                                                     : variationType == "Medium"
                                                         ? 2
                                                         : 3;
-                                                //print("Hello india----------------------------${product!.variations![index].name}");
 
                                                 return Padding(
                                                   padding: EdgeInsets.symmetric(
@@ -481,9 +476,10 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                   shape: RoundedRectangleBorder(
                                                                       borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
                                                                   onChanged: (bool? newValue) {
-                                                                    Get.snackbar("title", "Hello", snackPosition: SnackPosition.TOP);
-                                                                    // productController.setCartVariationIndex(index, i, product, product!.variations![index].multiSelect!);
-                                                                    // productController.setExistInCartForBottomSheet(product!, productController.selectedVariations);
+                                                                    productController.setCartVariationIndex(
+                                                                        index, i, product, product!.variations![index].multiSelect!);
+                                                                    productController.setExistInCartForBottomSheet(
+                                                                        product!, productController.selectedVariations);
                                                                   },
                                                                   visualDensity: const VisualDensity(horizontal: -3, vertical: -3),
                                                                   side: BorderSide(width: 2, color: Theme.of(context).disabledColor),
@@ -556,76 +552,80 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                       SizedBox(width: price > priceWithDiscount ? Dimensions.paddingSizeExtraSmall : 0),
                                                       Row(
                                                         children: [
-                                                          Container(
-                                                            margin: EdgeInsets.all(5),
-                                                            decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(10), color: Theme.of(context).shadowColor),
-                                                            child: Row(
-                                                              mainAxisAlignment: MainAxisAlignment.center,
-                                                              children: [
-                                                                IconButton(
-                                                                    onPressed: () {
-                                                                      if (variationType == "Small") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: true,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      } else if (variationType == "Medium") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: true,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      } else if (variationType == "Large") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: true,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      }
-                                                                    },
-                                                                    icon: Icon(
-                                                                      Icons.add,
-                                                                      color: Theme.of(context).hintColor,
-                                                                    )),
-                                                                Text(
-                                                                  variationIndex == 1
-                                                                      ? productController.quantitySmall.toString()
-                                                                      : variationIndex == 2
-                                                                          ? productController.quantityMedium.toString()
-                                                                          : productController.quantityLarge.toString(),
-                                                                  style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                                                                ),
-                                                                IconButton(
-                                                                    onPressed: () {
-                                                                      if (variationType == "Small") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: false,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      } else if (variationType == "Medium") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: false,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      } else if (variationType == "Large") {
-                                                                        productController.setVariationQuantity(
-                                                                            type: variationType,
-                                                                            isIncrement: false,
-                                                                            productId: product?.id ?? 0,
-                                                                            categoryId: product?.categoryId ?? 0);
-                                                                      }
-                                                                    },
-                                                                    icon: Icon(
-                                                                      Icons.remove,
-                                                                      color: Theme.of(context).hintColor,
-                                                                    ))
-                                                              ],
-                                                            ),
-                                                          ),
+                                                          (product!.variations![index].name!.toLowerCase().contains('size') &&
+                                                                  hasValidSizeVariations &&
+                                                                  variationValidLength)
+                                                              ? Container(
+                                                                  margin: EdgeInsets.all(5),
+                                                                  decoration: BoxDecoration(
+                                                                      borderRadius: BorderRadius.circular(10), color: Theme.of(context).shadowColor),
+                                                                  child: Row(
+                                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                                    children: [
+                                                                      IconButton(
+                                                                          onPressed: () {
+                                                                            if (variationType == "Small") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: true,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            } else if (variationType == "Medium") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: true,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            } else if (variationType == "Large") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: true,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            }
+                                                                          },
+                                                                          icon: Icon(
+                                                                            Icons.add,
+                                                                            color: Theme.of(context).hintColor,
+                                                                          )),
+                                                                      Text(
+                                                                        variationIndex == 1
+                                                                            ? productController.quantitySmall.toString()
+                                                                            : variationIndex == 2
+                                                                                ? productController.quantityMedium.toString()
+                                                                                : productController.quantityLarge.toString(),
+                                                                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+                                                                      ),
+                                                                      IconButton(
+                                                                          onPressed: () {
+                                                                            if (variationType == "Small") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: false,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            } else if (variationType == "Medium") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: false,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            } else if (variationType == "Large") {
+                                                                              productController.setVariationQuantity(
+                                                                                  type: variationType,
+                                                                                  isIncrement: false,
+                                                                                  productId: product?.id ?? 0,
+                                                                                  categoryId: product?.categoryId ?? 0);
+                                                                            }
+                                                                          },
+                                                                          icon: Icon(
+                                                                            Icons.remove,
+                                                                            color: Theme.of(context).hintColor,
+                                                                          ))
+                                                                    ],
+                                                                  ),
+                                                                )
+                                                              : SizedBox.shrink(),
                                                           Text(
                                                             '+${PriceConverter.convertPrice(product!.variations![index].variationValues![i].optionPrice, discount: discount, discountType: discountType, isVariation: true)}',
                                                             maxLines: 1,
@@ -944,9 +944,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
       );
 
       OnlineCart onlineCart = await _processOnlineCart(productController, cartController, addOnIdList, addOnsList, priceWithAddonsVariation);
-
-      // debugPrint('-------checkout online cart body : ${onlineCart.toJson()}');
-      // debugPrint('-------checkout cart : ${cartModel.toJson()}');
 
       if (widget.isCampaign) {
         Get.find<CheckoutController>().updateFirstTime();
