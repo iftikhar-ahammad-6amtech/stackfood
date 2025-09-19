@@ -36,6 +36,7 @@ import 'package:stackfood_multivendor/features/cuisine/screens/cuisine_screen.da
 import 'package:stackfood_multivendor/features/dashboard/screens/dashboard_screen.dart';
 import 'package:stackfood_multivendor/features/dine_in/screens/dine_in_restaurant_screen.dart';
 import 'package:stackfood_multivendor/features/favourite/screens/favourite_screen.dart';
+import 'package:stackfood_multivendor/features/foods/screens/food_list_screen.dart';
 import 'package:stackfood_multivendor/features/google_map/screens/google_map_screen.dart';
 import 'package:stackfood_multivendor/features/home/screens/map_view_screen.dart';
 import 'package:stackfood_multivendor/features/html/enums/html_type.dart';
@@ -88,6 +89,7 @@ class RouteHelper {
   static const String splash = '/splash';
   static const String language = '/language';
   static const String googleMap = '/google-map';
+  static const String foodList = '/food-list';
   static const String onBoarding = '/on-boarding';
   static const String signIn = '/sign-in';
   static const String signUp = '/sign-up';
@@ -338,6 +340,7 @@ class RouteHelper {
           return SplashScreen(notificationBody: data, linkBody: linkData);
         }),
     GetPage(name: googleMap, page: () => GoogleMapScreen()),
+    GetPage(name: foodList, page: () => FoodListScreen()),
     GetPage(name: language, page: () => LanguageScreen(fromMenu: Get.parameters['page'] == 'menu')),
     GetPage(name: onBoarding, page: () => OnBoardingScreen()),
     GetPage(

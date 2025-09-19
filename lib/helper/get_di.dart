@@ -74,6 +74,7 @@ import 'package:stackfood_multivendor/features/favourite/domain/repositories/fav
 import 'package:stackfood_multivendor/features/favourite/domain/repositories/favourite_repository_interface.dart';
 import 'package:stackfood_multivendor/features/favourite/domain/services/favourite_service.dart';
 import 'package:stackfood_multivendor/features/favourite/domain/services/favourite_service_interface.dart';
+import 'package:stackfood_multivendor/features/foods/controller/food_list_controller.dart';
 import 'package:stackfood_multivendor/features/google_map/controller/map_controller.dart';
 import 'package:stackfood_multivendor/features/home/controllers/advertisement_controller.dart';
 import 'package:stackfood_multivendor/features/home/controllers/home_controller.dart';
@@ -355,6 +356,7 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.lazyPut(() => AdvertisementController(advertisementServiceInterface: Get.find()));
   Get.lazyPut(() => DineInController(dineInServiceInterface: Get.find()));
   Get.lazyPut(() => MapController());
+  Get.lazyPut(() => FoodListController());
 
   /// Retrieving localized data
   Map<String, Map<String, String>> languages = {};
