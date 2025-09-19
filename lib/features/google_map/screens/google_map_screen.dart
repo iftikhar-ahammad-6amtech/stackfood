@@ -34,7 +34,19 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
           onTap: (LatLng latLng) {
             controller.addNewMarker(latLng);
           },
-          polylines: {Polyline(polylineId: PolylineId("route_1"), points: controller.polyPoints, color: Colors.blue, width: 4)},
+          polylines: controller.polyPoints.isNotEmpty
+              ? {Polyline(polylineId: PolylineId("route_1"), points: controller.polyPoints, color: Colors.blue, width: 3)}
+              : {},
+          polygons: controller.polygonPoints.isNotEmpty
+              ? {
+                  Polygon(
+                      polygonId: PolygonId("route_1"),
+                      points: controller.polygonPoints,
+                      fillColor: Colors.deepOrangeAccent.withValues(alpha: .3),
+                      strokeColor: Colors.deepOrangeAccent.withValues(alpha: .5),
+                      strokeWidth: 3)
+                }
+              : {},
         ),
       );
     });

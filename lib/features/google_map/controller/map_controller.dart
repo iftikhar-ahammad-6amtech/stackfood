@@ -8,6 +8,7 @@ class MapController extends GetxController implements GetxService {
   bool isLineDrawable = true;
 
   List<LatLng> polyPoints = [];
+  List<LatLng> polygonPoints = [];
 
   void addNewMarker(LatLng latLng) {
     print("-------------is line drawable = $isLineDrawable");
@@ -43,6 +44,8 @@ class MapController extends GetxController implements GetxService {
         polyPoints.add(polyPoints[0]);
         markers.add(Marker(markerId: MarkerId('marker_${markers.length}'), position: latLng));
         isLineDrawable = false;
+        polygonPoints = List.from(polyPoints);
+        polyPoints = [];
       }
       update();
     }
@@ -61,6 +64,7 @@ class MapController extends GetxController implements GetxService {
     initialCameraPosition = LatLng(23.825906, 90.377854);
     markers = {};
     isLineDrawable = true;
+    polygonPoints = [];
     polyPoints = [];
     update();
   }
