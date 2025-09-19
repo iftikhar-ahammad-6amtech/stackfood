@@ -1293,5 +1293,6 @@
   "login_in" : "Log In",
   "sorry_something_went_wrong" : "Sorry, something went wrong",
   "please_try_again_after_some_time_or_contact_with_our_support_team" : "Please try again after some time or Contact with our support team.",
-  "regular" : "Regular"
+  "regular" : "Regular",
+  "google_map": "Google Map"
 }

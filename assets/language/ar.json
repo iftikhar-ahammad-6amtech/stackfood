@@ -1293,5 +1293,6 @@
   "login_in": "تسجيل الدخول",
   "sorry_something_went_wrong": "عذرًا، حدث خطأ ما",
   "please_try_again_after_some_time_or_contact_with_our_support_team": "يرجى المحاولة مرة أخرى بعد فترة أو الاتصال بفريق الدعم الخاص بنا.",
-  "regular": "عادي"
+  "regular": "عادي",
+  "google_map": "خريطة جوجل"
 }
