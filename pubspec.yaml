@@ -68,6 +68,8 @@ dependencies:
   drift: ^2.28.1
   drift_flutter: ^0.2.5
   cloud_firestore: ^6.0.1
+  skeletonizer:
+
 
 dev_dependencies:
   flutter_test:

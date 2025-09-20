@@ -276,4 +276,5 @@ class Images {
   static const String pendingDineIn = 'assets/image/pending_dine_in.gif';
   static const String servedDineIn = 'assets/image/served_dine_in.gif';
   static const String successAnimationDineIn = 'assets/image/success_animation.gif';
+  static const String imgPlaceholder = "https://imgs.search.brave.com/mkAma75zTyW3WACPjGeE1MQ-HuTzssJ6dO5urSV84-M/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4t/aWNvbnMtcG5nLmZs/YXRpY29uLmNvbS8x/MjgvMzEzNS8zMTM1/NzY4LnBuZw";
 }

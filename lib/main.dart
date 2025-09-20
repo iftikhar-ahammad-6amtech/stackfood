@@ -52,18 +52,18 @@ Future<void> main() async {
   if (GetPlatform.isWeb) {
     await Firebase.initializeApp(
         options: const FirebaseOptions(
-      apiKey: 'AIzaSyCc3OCd5I2xSlnftZ4bFAbuCzMhgQHLivA',
-      appId: '1:491987943015:android:fe79b69339834d5c8f1ec2',
-      messagingSenderId: '491987943015',
-      projectId: 'stackmart-500c7',
+      apiKey: 'AIzaSyCrTinkwj56LcfjAnC0jiLZSUaJY7B0Y4E',
+      appId: '1:856980593965:android:5bb4b48c7548bfbc7cc7a4',
+      messagingSenderId: '856980593965',
+      projectId: 'stack-food-demo',
     ));
   } else if (GetPlatform.isAndroid) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: 'AIzaSyCc3OCd5I2xSlnftZ4bFAbuCzMhgQHLivA',
-        appId: '1:491987943015:android:fe79b69339834d5c8f1ec2',
-        messagingSenderId: '491987943015',
-        projectId: 'stackmart-500c7',
+        apiKey: 'AIzaSyCrTinkwj56LcfjAnC0jiLZSUaJY7B0Y4E',
+        appId: '1:856980593965:android:5bb4b48c7548bfbc7cc7a4',
+        messagingSenderId: '856980593965',
+        projectId: 'stack-food-demo',
       ),
     );
   } else {

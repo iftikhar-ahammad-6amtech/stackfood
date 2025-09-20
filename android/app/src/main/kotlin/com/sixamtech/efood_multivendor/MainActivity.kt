@@ -1,4 +1,4 @@
-package com.sixamtech.stackfooduser
+package com.stackfood.demo_app
 
 import io.flutter.embedding.android.FlutterActivity
 

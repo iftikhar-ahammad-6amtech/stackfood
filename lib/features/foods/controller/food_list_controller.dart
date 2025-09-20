@@ -6,17 +6,46 @@ class FoodListController extends GetxController implements GetxService {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   bool isLoading = false;
   final List<FoodProduct> foodList = [];
+  final int limit = 10;
+  int totalPage = 0;
+  int currentPage = 0;
+  DocumentSnapshot? lastDoc;
+  bool isPaginating = false;
 
-  fetchFoodList() async {
-    isLoading = true;
+  Future<void> fetchFoodList() async {
+    if (currentPage >= totalPage) return;
+
+    if (foodList.isEmpty) {
+      if (isLoading) return;
+      isLoading = true;
+    } else {
+      if (isPaginating) return;
+      isPaginating = true;
+    }
     update();
-    Query foodData = db.collection('food_products');
+
+    Query foodData;
+    if (lastDoc == null) {
+      foodData = db.collection('food_products').limit(limit);
+    } else {
+      foodData = db.collection('food_products').startAfterDocument(lastDoc!).limit(limit);
+    }
+
     final snapshot = await foodData.get();
     if (snapshot.docs.isNotEmpty) {
-      foodList.addAll(snapshot.docs.map((doc) => FoodProduct.fromMap(doc)));
-      update();
+      lastDoc = snapshot.docs.last;
+      foodList.addAll(snapshot.docs.map((doc) => FoodProduct.fromMap(doc)).toList());
+      currentPage++;
     }
+
     isLoading = false;
+    isPaginating = false;
+    update();
+  }
+
+  Future<void> pageCount() async {
+    final totalLength = await db.collection('food_products').count().get();
+    totalPage = (totalLength.count! / limit).ceil();
     update();
   }
 }
