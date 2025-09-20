@@ -67,9 +67,6 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
       await Get.find<ProductController>().getProductDetails(widget.product!.id!, widget.cart, isCampaign: widget.isCampaign);
       product = Get.find<ProductController>().product;
     }
-    if (product?.id != null && product?.categoryId != null) {
-      Get.find<ProductController>().getVariationQuantity(productId: product?.id ?? 0, categoryId: product?.categoryId ?? 0);
-    }
 
     String? warning = Get.find<ProductController>().checkOutOfStockVariationSelected(product?.variations);
     if (warning != null) {
@@ -557,8 +554,7 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                   variationValidLength)
                                                               ? Container(
                                                                   margin: EdgeInsets.all(5),
-                                                                  decoration: BoxDecoration(
-                                                                      borderRadius: BorderRadius.circular(10), color: Theme.of(context).shadowColor),
+                                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
                                                                   child: Row(
                                                                     children: [
                                                                       Container(
