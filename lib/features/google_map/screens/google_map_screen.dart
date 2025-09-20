@@ -17,7 +17,7 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
     return GetBuilder<MapController>(builder: (controller) {
       return Scaffold(
         appBar: CustomAppBarWidget(
-          title: "Google Map".tr,
+          title: "google_map".tr,
           bgColor: Theme.of(context).primaryColor,
           actions: [
             IconButton(

@@ -38,7 +38,7 @@ class ProductController extends GetxController implements GetxService {
   String get popularType => _popularType;
 
   static final List<String> _productTypeList = ['all', 'veg', 'non_veg'];
-  static final List<String> variationType = ['Small', 'Medium', 'Large'];
+  final List<String> variationType = ['Small', 'Medium', 'Large'];
   List<String> get productTypeList => _productTypeList;
 
   int _cartIndex = -1;
@@ -67,26 +67,20 @@ class ProductController extends GetxController implements GetxService {
 
   Future<void> setVariationQuantity({required String type, required bool isIncrement, required productId, required categoryId}) async {
     if (isIncrement) {
-      if (type == "Small") {
+      if (type == variationType[0]) {
         quantitySmall++;
-      } else if (type == "Medium") {
+      } else if (type == variationType[1]) {
         quantityMedium++;
       } else {
         quantityLarge++;
       }
     } else {
-      if (type == "Small") {
-        if (quantitySmall != 0) {
-          quantitySmall--;
-        }
-      } else if (type == "Medium") {
-        if (quantityMedium != 0) {
-          quantityMedium--;
-        }
-      } else {
-        if (quantityLarge != 0) {
-          quantityLarge--;
-        }
+      if (type == variationType[0]) {
+        if (quantitySmall != 0) {quantitySmall--;}
+      } else if (type == variationType[1]) {
+        if (quantityMedium != 0) {quantityMedium--;}}
+      else {
+        if (quantityLarge != 0) {quantityLarge--;}
       }
     }
     await productServiceInterface.setVariationQuantity(
@@ -320,13 +314,13 @@ class ProductController extends GetxController implements GetxService {
     } else {
       ResponsiveHelper.isMobile(context)
           ? Get.bottomSheet(
-              ProductBottomSheetWidget(product: product, isCampaign: false),
-              backgroundColor: Colors.transparent,
-              isScrollControlled: true,
-            )
+        ProductBottomSheetWidget(product: product, isCampaign: false),
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+      )
           : Get.dialog(
-              Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
-            );
+        Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
+      );
     }
   }
 }

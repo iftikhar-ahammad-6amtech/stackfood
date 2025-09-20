@@ -564,19 +564,19 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                     children: [
                                                                       IconButton(
                                                                           onPressed: () {
-                                                                            if (variationType == "Small") {
+                                                                            if (variationType == productController.variationType[0]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: true,
                                                                                   productId: product?.id ?? 0,
                                                                                   categoryId: product?.categoryId ?? 0);
-                                                                            } else if (variationType == "Medium") {
+                                                                            } else if (variationType == productController.variationType[1]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: true,
                                                                                   productId: product?.id ?? 0,
                                                                                   categoryId: product?.categoryId ?? 0);
-                                                                            } else if (variationType == "Large") {
+                                                                            } else if (variationType == productController.variationType[2]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: true,
@@ -598,19 +598,19 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                       ),
                                                                       IconButton(
                                                                           onPressed: () {
-                                                                            if (variationType == "Small") {
+                                                                            if (variationType == productController.variationType[0]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: false,
                                                                                   productId: product?.id ?? 0,
                                                                                   categoryId: product?.categoryId ?? 0);
-                                                                            } else if (variationType == "Medium") {
+                                                                            } else if (variationType == productController.variationType[1]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: false,
                                                                                   productId: product?.id ?? 0,
                                                                                   categoryId: product?.categoryId ?? 0);
-                                                                            } else if (variationType == "Large") {
+                                                                            } else if (variationType == productController.variationType[2]) {
                                                                               productController.setVariationQuantity(
                                                                                   type: variationType,
                                                                                   isIncrement: false,

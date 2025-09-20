@@ -53,7 +53,7 @@ class MapController extends GetxController implements GetxService {
 
   measureTolareableDistance(LatLng latLng) {
     double distance = Geolocator.distanceBetween(initialCameraPosition.latitude, initialCameraPosition.longitude, latLng.latitude, latLng.longitude);
-    if (distance <= 29.975067397502492) {
+    if (distance <= 60) {
       return true;
     } else {
       return false;
