@@ -67,30 +67,39 @@ class ProductController extends GetxController implements GetxService {
 
   Map<String, Map<String, int>> productQuantities = {};
 
-  Future<void> setVariationQuantity(
-      {required String type, required bool isIncrement, required productId, required categoryId, List<List<bool?>>? selectedVariations}) async {
+  Future<void> setVariationQuantity({
+    required String type,
+    required bool isIncrement,
+    required productId,
+    required categoryId,
+    List<List<bool?>>? selectedVariations,
+  }) async {
     String key = _generateProductVariationKey(productId, categoryId, selectedVariations ?? _selectedVariations);
 
-    Map<String, int> quantities = productQuantities[key] ?? {'small': 0, 'medium': 0, 'large': 0};
+    if (!productQuantities.containsKey(key)) {
+      productQuantities[key] = {'small': 0, 'medium': 0, 'large': 0};
+    }
+
+    Map<String, int> quantities = Map<String, int>.from(productQuantities[key]!);
 
     if (isIncrement) {
-      if (type == variationType[0]) {
+      if (type.toLowerCase() == variationType[0].toLowerCase()) {
         quantities['small'] = quantities['small']! + 1;
-      } else if (type == variationType[1]) {
+      } else if (type.toLowerCase() == variationType[1].toLowerCase()) {
         quantities['medium'] = quantities['medium']! + 1;
-      } else {
+      } else if (type.toLowerCase() == variationType[2].toLowerCase()) {
         quantities['large'] = quantities['large']! + 1;
       }
     } else {
-      if (type == variationType[0]) {
+      if (type.toLowerCase() == variationType[0].toLowerCase()) {
         if (quantities['small']! > 0) {
           quantities['small'] = quantities['small']! - 1;
         }
-      } else if (type == variationType[1]) {
+      } else if (type.toLowerCase() == variationType[1].toLowerCase()) {
         if (quantities['medium']! > 0) {
           quantities['medium'] = quantities['medium']! - 1;
         }
-      } else {
+      } else if (type.toLowerCase() == variationType[2].toLowerCase()) {
         if (quantities['large']! > 0) {
           quantities['large'] = quantities['large']! - 1;
         }
@@ -100,11 +109,12 @@ class ProductController extends GetxController implements GetxService {
     productQuantities[key] = quantities;
 
     await productServiceInterface.setVariationQuantity(
-        productId: productId,
-        categoryId: categoryId,
-        qtySmall: quantities['small']!,
-        qtyMedium: quantities['medium']!,
-        qtyLarge: quantities['large']!);
+      productId: productId,
+      categoryId: categoryId,
+      qtySmall: quantities['small']!,
+      qtyMedium: quantities['medium']!,
+      qtyLarge: quantities['large']!,
+    );
     update();
   }
 
@@ -133,7 +143,12 @@ class ProductController extends GetxController implements GetxService {
 
   Map<String, int> getProductVariationQuantities(int productId, int categoryId, [List<List<bool?>>? variations]) {
     String key = _generateProductVariationKey(productId, categoryId, variations ?? _selectedVariations);
-    return productQuantities[key] ?? {'small': 0, 'medium': 0, 'large': 0};
+
+    if (!productQuantities.containsKey(key)) {
+      productQuantities[key] = {'small': 0, 'medium': 0, 'large': 0};
+    }
+
+    return Map<String, int>.from(productQuantities[key]!);
   }
 
   void changeCanAddToCartProduct(bool status) {
@@ -164,25 +179,31 @@ class ProductController extends GetxController implements GetxService {
     if (wasSelected && !isNowSelected && product.variations![index].name!.toLowerCase().contains('size')) {
       String variationType = product.variations![index].variationValues![i].level!.trim();
 
-      Map<String, int> quantities = getProductVariationQuantities(product.id ?? 0, product.categoryId ?? 0);
+      String currentKey = _generateProductVariationKey(product.id ?? 0, product.categoryId ?? 0, _selectedVariations);
 
-      if (variationType == "Small") {
+      if (!productQuantities.containsKey(currentKey)) {
+        productQuantities[currentKey] = {'small': 0, 'medium': 0, 'large': 0};
+      }
+
+      Map<String, int> quantities = Map<String, int>.from(productQuantities[currentKey]!);
+
+      if (variationType.toLowerCase() == "small") {
         quantities['small'] = 0;
-      } else if (variationType == "Medium") {
+      } else if (variationType.toLowerCase() == "medium") {
         quantities['medium'] = 0;
-      } else if (variationType == "Large") {
+      } else if (variationType.toLowerCase() == "large") {
         quantities['large'] = 0;
       }
 
-      String key = _generateProductVariationKey(product.id ?? 0, product.categoryId ?? 0, _selectedVariations);
-      productQuantities[key] = quantities;
+      productQuantities[currentKey] = quantities;
 
       productServiceInterface.setVariationQuantity(
-          productId: product.id ?? 0,
-          categoryId: product.categoryId ?? 0,
-          qtySmall: quantities['small']!,
-          qtyMedium: quantities['medium']!,
-          qtyLarge: quantities['large']!);
+        productId: product.id ?? 0,
+        categoryId: product.categoryId ?? 0,
+        qtySmall: quantities['small']!,
+        qtyMedium: quantities['medium']!,
+        qtyLarge: quantities['large']!,
+      );
     }
 
     update();
@@ -195,11 +216,13 @@ class ProductController extends GetxController implements GetxService {
 
     String variationHash = '';
     for (int i = 0; i < variations.length; i++) {
+      variationHash += 'v${i}_';
       for (int j = 0; j < variations[i].length; j++) {
         if (variations[i][j] == true) {
-          variationHash += '${i}_${j}_';
+          variationHash += '${j}_';
         }
       }
+      variationHash += '|';
     }
 
     return "${productId}_${categoryId}_$variationHash";
@@ -237,26 +260,30 @@ class ProductController extends GetxController implements GetxService {
   }
 
   void resetUnselectedVariationQuantities(Product product) {
-    Map<String, int> quantities = getProductVariationQuantities(product.id ?? 0, product.categoryId ?? 0);
+    String currentKey = _generateProductVariationKey(product.id ?? 0, product.categoryId ?? 0, selectedVariations);
+
+    if (!productQuantities.containsKey(currentKey)) {
+      productQuantities[currentKey] = {'small': 0, 'medium': 0, 'large': 0};
+    }
+
+    Map<String, int> quantities = Map<String, int>.from(productQuantities[currentKey]!);
     bool needsUpdate = false;
 
     if (product.variations != null) {
       for (int index = 0; index < product.variations!.length; index++) {
         if (product.variations![index].name!.toLowerCase().contains('size')) {
           for (int i = 0; i < product.variations![index].variationValues!.length; i++) {
-            if (!selectedVariations[index][i]!) {
+            if (index < selectedVariations.length && i < selectedVariations[index].length && selectedVariations[index][i] != true) {
               String variationType = product.variations![index].variationValues![i].level!.trim().toLowerCase();
+
               if (variationType == 'small' && quantities['small']! > 0) {
                 quantities['small'] = 0;
-                quantitySmall = 0;
                 needsUpdate = true;
               } else if (variationType == 'medium' && quantities['medium']! > 0) {
                 quantities['medium'] = 0;
-                quantityMedium = 0;
                 needsUpdate = true;
               } else if (variationType == 'large' && quantities['large']! > 0) {
                 quantities['large'] = 0;
-                quantityLarge = 0;
                 needsUpdate = true;
               }
             }
@@ -266,14 +293,19 @@ class ProductController extends GetxController implements GetxService {
     }
 
     if (needsUpdate) {
-      String key = _generateProductVariationKey(product.id ?? 0, product.categoryId ?? 0, selectedVariations);
-      productQuantities[key] = quantities;
+      productQuantities[currentKey] = quantities;
+
+      quantitySmall = quantities['small']!;
+      quantityMedium = quantities['medium']!;
+      quantityLarge = quantities['large']!;
+
       productServiceInterface.setVariationQuantity(
-          productId: product.id ?? 0,
-          categoryId: product.categoryId ?? 0,
-          qtySmall: quantities['small']!,
-          qtyMedium: quantities['medium']!,
-          qtyLarge: quantities['large']!);
+        productId: product.id ?? 0,
+        categoryId: product.categoryId ?? 0,
+        qtySmall: quantities['small']!,
+        qtyMedium: quantities['medium']!,
+        qtyLarge: quantities['large']!,
+      );
       update();
     }
   }
@@ -400,9 +432,7 @@ class ProductController extends GetxController implements GetxService {
   void addAddOn(bool isAdd, int index, String? stockType, int? stock) {
     if (stock != null && (stock > 0 && stockType != 'unlimited') || (stockType == 'unlimited')) {
       _addOnActiveList[index] = isAdd;
-    } /* else {
-      // showCustomSnackBar('addon_out_of_stock'.tr, showToaster: true);
-    }*/
+    }
     update();
   }
 

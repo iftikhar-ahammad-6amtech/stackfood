@@ -4,7 +4,7 @@ import 'package:stackfood_multivendor/features/foods/domain/models.dart';
 
 class FoodListController extends GetxController implements GetxService {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-  bool isLoading = false;
+  bool isLoading = true;
   final List<FoodProduct> foodList = [];
   final int limit = 10;
   int totalPage = 0;
@@ -12,11 +12,21 @@ class FoodListController extends GetxController implements GetxService {
   DocumentSnapshot? lastDoc;
   bool isPaginating = false;
 
+  @override
+  void onInit() {
+    super.onInit();
+    _initializeData();
+  }
+
+  Future<void> _initializeData() async {
+    await pageCount();
+    await fetchFoodList();
+  }
+
   Future<void> fetchFoodList() async {
     if (currentPage >= totalPage) return;
 
     if (foodList.isEmpty) {
-      if (isLoading) return;
       isLoading = true;
     } else {
       if (isPaginating) return;
