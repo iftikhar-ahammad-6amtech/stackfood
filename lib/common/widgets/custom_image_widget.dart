@@ -29,14 +29,10 @@ class _CustomImageWidgetState extends State<CustomImageWidget> {
   Widget build(BuildContext context) {
     return MouseRegion(
       onEnter: (_) {
-        setState(() {
-          _isHovered = true;
-        });
+        setState(() {_isHovered = true;});
       },
       onExit: (_) {
-        setState(() {
-          _isHovered = false;
-        });
+        setState(() {_isHovered = false;});
       },
       child: AnimatedScale(
         scale: _isHovered ? 1.2 : 1.0,

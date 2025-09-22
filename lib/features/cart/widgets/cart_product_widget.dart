@@ -52,8 +52,7 @@ class _CartProductWidgetState extends State<CartProductWidget> {
   }
 
   String _getVariationQuantities(CartModel cart) {
-    Map<String, int> quantities =
-        productController.getProductVariationQuantities(cart.product?.id ?? 0, cart.product?.categoryId ?? 0, cart.variations);
+    Map<String, int> quantities = productController.getProductVariationQuantities(cart.product?.id ?? 0, cart.product?.categoryId ?? 0, cart.variations);
 
     String result = '';
     int smallCount = quantities['small']!;

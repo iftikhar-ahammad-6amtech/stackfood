@@ -20,32 +20,21 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
           title: "google_map".tr,
           bgColor: Theme.of(context).primaryColor,
           actions: [
-            IconButton(
-              onPressed: () {
-                controller.resetMap();
-              },
-              icon: Icon(Icons.refresh, color: Theme.of(context).cardColor),
-            )
+            IconButton(onPressed: () {controller.resetMap();},
+                icon: Icon(Icons.refresh, color: Theme.of(context).cardColor))
           ],
         ),
         body: GoogleMap(
           initialCameraPosition: CameraPosition(target: controller.initialCameraPosition, zoom: 15),
           markers: controller.markers,
-          onTap: (LatLng latLng) {
-            controller.addNewMarker(latLng);
-          },
-          polylines: controller.polyPoints.isNotEmpty
-              ? {Polyline(polylineId: PolylineId("route_1"), points: controller.polyPoints, color: Colors.blue, width: 3)}
-              : {},
-          polygons: controller.polygonPoints.isNotEmpty
-              ? {
-                  Polygon(
-                      polygonId: PolygonId("route_1"),
-                      points: controller.polygonPoints,
-                      fillColor: Colors.deepOrangeAccent.withValues(alpha: .3),
-                      strokeColor: Colors.deepOrangeAccent.withValues(alpha: .5),
-                      strokeWidth: 3)
-                }
+          onTap: (LatLng latLng) {controller.addNewMarker(latLng);},
+          polylines: controller.polyPoints.isNotEmpty ? {Polyline(polylineId: PolylineId("route_1"), points: controller.polyPoints, color: Colors.blue, width: 3)} : {},
+          polygons: controller.polygonPoints.isNotEmpty ? {Polygon(
+              polygonId: PolygonId("route_1"),
+              points: controller.polygonPoints,
+              fillColor: Colors.deepOrangeAccent.withValues(alpha: .3),
+              strokeColor: Colors.deepOrangeAccent.withValues(alpha: .5),
+              strokeWidth: 3)}
               : {},
         ),
       );

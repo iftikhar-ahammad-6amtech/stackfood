@@ -562,9 +562,7 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                         decoration: BoxDecoration(
                                                                             borderRadius: BorderRadius.circular(10),
                                                                             color: Theme.of(context).shadowColor),
-                                                                        child: Row(
-                                                                          mainAxisAlignment: MainAxisAlignment.center,
-                                                                          children: [
+                                                                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                                                             IconButton(
                                                                                 onPressed: () {
                                                                                   if (productController.selectedVariations[index][i] == true) {
@@ -666,8 +664,7 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                                       ? Theme.of(context).hintColor
                                                                                       : Theme.of(context).disabledColor,
                                                                                 ))
-                                                                          ],
-                                                                        ),
+                                                                          ]),
                                                                       ),
                                                                       Text(
                                                                         '+${PriceConverter.convertPrice(product!.variations![index].variationValues![i].optionPrice, discount: discount, discountType: discountType, isVariation: true)}',

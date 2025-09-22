@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:stackfood_multivendor/common/widgets/cookies_view_widget.dart';
 import 'package:stackfood_multivendor/features/auth/controllers/auth_controller.dart';
@@ -25,8 +25,9 @@ import 'package:stackfood_multivendor/theme/light_theme.dart';
 import 'package:stackfood_multivendor/util/app_constants.dart';
 import 'package:stackfood_multivendor/util/messages.dart';
 import 'package:url_strategy/url_strategy.dart';
-
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'helper/get_di.dart' as di;
+import 'helper/location_helper.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
@@ -36,6 +37,9 @@ Future<void> main() async {
   }
   setPathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+
+  await checkAndRequestPermissions();
+  await initializeService();
 
   // // Pass all uncaught "fatal" errors from the framework to Crashlytics
   // FlutterError.onError = (errorDetails) {
@@ -94,6 +98,14 @@ Future<void> main() async {
   }
   runApp(MyApp(languages: languages, body: body, linkBody: linkBody));
 }
+
+Future<void> checkAndRequestPermissions() async {
+  LocationPermission permission = await Geolocator.checkPermission();
+  if (permission != LocationPermission.always) {
+    await Geolocator.openAppSettings();
+  }
+}
+
 
 class MyApp extends StatefulWidget {
   final Map<String, Map<String, String>>? languages;

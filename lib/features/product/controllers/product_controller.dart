@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:stackfood_multivendor/common/enums/data_source_enum.dart';
 import 'package:stackfood_multivendor/common/models/product_model.dart';
 import 'package:stackfood_multivendor/common/widgets/confirmation_dialog_widget.dart';
@@ -11,6 +9,8 @@ import 'package:stackfood_multivendor/features/product/domain/services/product_s
 import 'package:stackfood_multivendor/helper/price_converter.dart';
 import 'package:stackfood_multivendor/helper/responsive_helper.dart';
 import 'package:stackfood_multivendor/util/images.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ProductController extends GetxController implements GetxService {
   final ProductServiceInterface productServiceInterface;
@@ -74,7 +74,7 @@ class ProductController extends GetxController implements GetxService {
     required categoryId,
     List<List<bool?>>? selectedVariations,
   }) async {
-    String baseKey = "${productId}_${categoryId}";
+    String baseKey = "${productId}_$categoryId";
 
     if (!productQuantities.containsKey(baseKey)) {
       productQuantities[baseKey] = {'small': 0, 'medium': 0, 'large': 0};
@@ -117,7 +117,7 @@ class ProductController extends GetxController implements GetxService {
   }
 
   Future<void> getVariationQuantity({required int productId, required int categoryId}) async {
-    String baseKey = "${productId}_${categoryId}";
+    String baseKey = "${productId}_$categoryId";
 
     variationQuantityList = await productServiceInterface.getVariationQuantity(productId: productId, categoryId: categoryId);
 
@@ -141,7 +141,7 @@ class ProductController extends GetxController implements GetxService {
   }
 
   Map<String, int> getProductVariationQuantities(int productId, int categoryId, [List<List<bool?>>? variations]) {
-    String baseKey = "${productId}_${categoryId}";
+    String baseKey = "${productId}_$categoryId";
 
     if (!productQuantities.containsKey(baseKey)) {
       productQuantities[baseKey] = {'small': 0, 'medium': 0, 'large': 0};
@@ -181,7 +181,7 @@ class ProductController extends GetxController implements GetxService {
   }
 
   String _generateProductVariationKey(int productId, int categoryId, List<List<bool?>>? variations) {
-    return "${productId}_${categoryId}";
+    return "${productId}_$categoryId";
   }
 
   void quantitiesForCurrentProduct(int productId, int categoryId) {
@@ -230,11 +230,13 @@ class ProductController extends GetxController implements GetxService {
         for (int j = 0; j < _selectedVariations[i].length; j++) {
           if (_selectedVariations[i][j] == true && product.variations != null) {
             String level = product.variations![i].variationValues![j].level?.toLowerCase() ?? '';
-            if (level == 'small')
+            if (level == 'small') {
               smallSelected = true;
-            else if (level == 'medium')
+            } else if (level == 'medium') {
               mediumSelected = true;
-            else if (level == 'large') largeSelected = true;
+            } else if (level == 'large') {
+              largeSelected = true;
+            }
           }
         }
       }

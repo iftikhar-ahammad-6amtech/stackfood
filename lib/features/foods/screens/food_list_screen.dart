@@ -79,11 +79,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                                       fit: BoxFit.cover,
                                       loadingBuilder: (context, child, loadingProgress) {
                                         if (loadingProgress == null) return child;
-                                        return Shimmer.fromColors(
-                                          baseColor: Colors.grey[300]!,
-                                          highlightColor: Colors.grey[100]!,
-                                          child: Container(width: double.infinity, height: double.infinity, color: Colors.grey[300]),
-                                        );
+                                        return Shimmer.fromColors(baseColor: Colors.grey[300]!, highlightColor: Colors.grey[100]!, child: Container(width: double.infinity, height: double.infinity, color: Colors.grey[300]));
                                       },
                                     ),
                                   ),
@@ -102,7 +98,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      SizedBox(height: 4),
+                                      SizedBox(height: Dimensions.radiusSmall),
                                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                         Icon(Icons.star, size: 16, color: Colors.amber),
                                         SizedBox(width: 4),
