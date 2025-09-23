@@ -17,6 +17,4 @@ abstract class ProductServiceInterface {
   List<List<bool?>> setCartVariationIndex(int index, int i, List<Variation>? variations, bool isMultiSelect, List<List<bool?>> selectedVariations);
   int selectedVariationLength(List<List<bool?>> selectedVariations, int index);
   int isExistInCartForBottomSheet(List<CartModel> cartList, int? productID, int? cartIndex, List<List<bool?>>? variations);
-  setVariationQuantity({required int productId, required int categoryId, required qtySmall, required qtyMedium, required qtyLarge});
-  Future<List<String>> getVariationQuantity({required int productId, required int categoryId});
 }

@@ -1,14 +1,14 @@
 import 'package:stackfood_multivendor/common/enums/data_source_enum.dart';
-import 'package:stackfood_multivendor/common/models/product_model.dart';
-import 'package:stackfood_multivendor/common/widgets/confirmation_dialog_widget.dart';
-import 'package:stackfood_multivendor/common/widgets/product_bottom_sheet_widget.dart';
 import 'package:stackfood_multivendor/features/cart/controllers/cart_controller.dart';
-import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
 import 'package:stackfood_multivendor/features/checkout/domain/models/place_order_body_model.dart';
+import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
+import 'package:stackfood_multivendor/common/models/product_model.dart';
 import 'package:stackfood_multivendor/features/product/domain/services/product_service_interface.dart';
 import 'package:stackfood_multivendor/helper/price_converter.dart';
 import 'package:stackfood_multivendor/helper/responsive_helper.dart';
 import 'package:stackfood_multivendor/util/images.dart';
+import 'package:stackfood_multivendor/common/widgets/confirmation_dialog_widget.dart';
+import 'package:stackfood_multivendor/common/widgets/product_bottom_sheet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -38,7 +38,6 @@ class ProductController extends GetxController implements GetxService {
   String get popularType => _popularType;
 
   static final List<String> _productTypeList = ['all', 'veg', 'non_veg'];
-  final List<String> variationType = ['Small', 'Medium', 'Large'];
   List<String> get productTypeList => _productTypeList;
 
   int _cartIndex = -1;
@@ -59,96 +58,6 @@ class ProductController extends GetxController implements GetxService {
   Product? _product;
   Product? get product => _product;
 
-  List<String> variationQuantityList = [];
-
-  int quantitySmall = 0;
-  int quantityMedium = 0;
-  int quantityLarge = 0;
-
-  Map<String, Map<String, int>> productQuantities = {};
-
-  Future<void> setVariationQuantity({
-    required String type,
-    required bool isIncrement,
-    required productId,
-    required categoryId,
-    List<List<bool?>>? selectedVariations,
-  }) async {
-    String baseKey = "${productId}_$categoryId";
-
-    if (!productQuantities.containsKey(baseKey)) {
-      productQuantities[baseKey] = {'small': 0, 'medium': 0, 'large': 0};
-    }
-    Map<String, int> quantities = Map<String, int>.from(productQuantities[baseKey]!);
-
-    String lowerType = type.toLowerCase();
-    String targetKey = '';
-
-    if (lowerType == variationType[0].toLowerCase()) {
-      targetKey = 'small';
-    } else if (lowerType == variationType[1].toLowerCase()) {
-      targetKey = 'medium';
-    } else if (lowerType == variationType[2].toLowerCase()) {
-      targetKey = 'large';
-    }
-
-    if (targetKey.isNotEmpty) {
-      if (isIncrement) {
-        quantities[targetKey] = quantities[targetKey]! + 1;
-      } else {
-        if (quantities[targetKey]! > 0) {
-          quantities[targetKey] = quantities[targetKey]! - 1;
-        }
-      }
-    }
-
-    productQuantities[baseKey] = quantities;
-    quantitiesForCurrentProduct(productId, categoryId);
-
-    await productServiceInterface.setVariationQuantity(
-      productId: productId,
-      categoryId: categoryId,
-      qtySmall: quantities['small']!,
-      qtyMedium: quantities['medium']!,
-      qtyLarge: quantities['large']!,
-    );
-
-    update();
-  }
-
-  Future<void> getVariationQuantity({required int productId, required int categoryId}) async {
-    String baseKey = "${productId}_$categoryId";
-
-    variationQuantityList = await productServiceInterface.getVariationQuantity(productId: productId, categoryId: categoryId);
-
-    if (variationQuantityList.isEmpty) {
-      productQuantities[baseKey] = {'small': 0, 'medium': 0, 'large': 0};
-      quantitySmall = 0;
-      quantityMedium = 0;
-      quantityLarge = 0;
-    } else {
-      productQuantities[baseKey] = {
-        'small': int.parse(variationQuantityList[0]),
-        'medium': int.parse(variationQuantityList[1]),
-        'large': int.parse(variationQuantityList[2])
-      };
-
-      quantitySmall = productQuantities[baseKey]!['small']!;
-      quantityMedium = productQuantities[baseKey]!['medium']!;
-      quantityLarge = productQuantities[baseKey]!['large']!;
-    }
-    update();
-  }
-
-  Map<String, int> getProductVariationQuantities(int productId, int categoryId, [List<List<bool?>>? variations]) {
-    String baseKey = "${productId}_$categoryId";
-
-    if (!productQuantities.containsKey(baseKey)) {
-      productQuantities[baseKey] = {'small': 0, 'medium': 0, 'large': 0};
-    }
-
-    return Map<String, int>.from(productQuantities[baseKey]!);
-  }
 
   void changeCanAddToCartProduct(bool status) {
     _canAddToCartProduct = status;
@@ -157,55 +66,26 @@ class ProductController extends GetxController implements GetxService {
   Future<Product?> getProductDetails(int id, CartModel? cart, {bool isCampaign = false}) async {
     _product = null;
     _product = await productServiceInterface.getProductDetails(id: id, isCampaign: isCampaign);
-    if (_product != null) {
+    if(_product != null) {
       initData(_product, cart);
     }
     update();
     return _product;
   }
 
-  void setCartVariationIndex(int index, int i, Product? product, bool isMultiSelect) {
-    bool wasSelected = _selectedVariations[index][i] ?? false;
-
-    _selectedVariations = productServiceInterface.setCartVariationIndex(index, i, product!.variations, isMultiSelect, _selectedVariations);
-
-    bool isNowSelected = _selectedVariations[index][i] ?? false;
-
-    if (wasSelected != isNowSelected) {
-      _cartIndex = -1;
-    }
-
-    quantitiesForCurrentProduct(product.id ?? 0, product.categoryId ?? 0);
-
-    update();
-  }
-
-  String _generateProductVariationKey(int productId, int categoryId, List<List<bool?>>? variations) {
-    return "${productId}_$categoryId";
-  }
-
-  void quantitiesForCurrentProduct(int productId, int categoryId) {
-    Map<String, int> quantities = getProductVariationQuantities(productId, categoryId);
-    quantitySmall = quantities['small']!;
-    quantityMedium = quantities['medium']!;
-    quantityLarge = quantities['large']!;
-    update();
-  }
-
-  Future<void> getPopularProductList(bool reload, String type, bool notify,
-      {DataSourceEnum dataSource = DataSourceEnum.local, bool fromRecall = false}) async {
+  Future<void> getPopularProductList(bool reload, String type, bool notify, {DataSourceEnum dataSource = DataSourceEnum.local, bool fromRecall = false}) async {
     _popularType = type;
-    if (reload) {
+    if(reload) {
       _popularProductList = null;
     }
-    if (notify) {
+    if(notify) {
       update();
     }
-    if (_popularProductList == null || reload || fromRecall) {
+    if(_popularProductList == null || reload || fromRecall) {
       _popularProductList = null;
 
       List<Product>? popularProductList;
-      if (dataSource == DataSourceEnum.local) {
+      if(dataSource == DataSourceEnum.local) {
         popularProductList = await productServiceInterface.getPopularProductList(type: type, source: DataSourceEnum.local);
         _preparePopularProductList(popularProductList);
         getPopularProductList(false, type, false, dataSource: DataSourceEnum.client, fromRecall: true);
@@ -216,42 +96,8 @@ class ProductController extends GetxController implements GetxService {
     }
   }
 
-  void resetUnselectedVariationQuantities(Product product) {
-    String baseKey = "${product.id}_${product.categoryId}";
-
-    if (productQuantities.containsKey(baseKey)) {
-      Map<String, int> quantities = productQuantities[baseKey]!;
-
-      bool smallSelected = false;
-      bool mediumSelected = false;
-      bool largeSelected = false;
-
-      for (int i = 0; i < _selectedVariations.length; i++) {
-        for (int j = 0; j < _selectedVariations[i].length; j++) {
-          if (_selectedVariations[i][j] == true && product.variations != null) {
-            String level = product.variations![i].variationValues![j].level?.toLowerCase() ?? '';
-            if (level == 'small') {
-              smallSelected = true;
-            } else if (level == 'medium') {
-              mediumSelected = true;
-            } else if (level == 'large') {
-              largeSelected = true;
-            }
-          }
-        }
-      }
-
-      if (!smallSelected) quantities['small'] = 0;
-      if (!mediumSelected) quantities['medium'] = 0;
-      if (!largeSelected) quantities['large'] = 0;
-
-      productQuantities[baseKey] = quantities;
-      quantitiesForCurrentProduct(product.id ?? 0, product.categoryId ?? 0);
-    }
-  }
-
   void _preparePopularProductList(List<Product>? popularProductList) {
-    if (popularProductList != null) {
+    if(popularProductList != null) {
       _popularProductList = [];
       _popularProductList!.addAll(popularProductList);
     }
@@ -265,7 +111,7 @@ class ProductController extends GetxController implements GetxService {
 
   void setImageIndex(int index, bool notify) {
     _imageIndex = index;
-    if (notify) {
+    if(notify) {
       update();
     }
   }
@@ -277,37 +123,31 @@ class ProductController extends GetxController implements GetxService {
     _addOnQtyList = [];
     _addOnActiveList = [];
     _collapseVariation = [];
-
-    if (cart != null) {
+    if(cart != null) {
       _quantity = cart.quantity;
       _selectedVariations.addAll(cart.variations!);
       _variationsStock = productServiceInterface.initializeVariationsStock(product!.variations);
       _addOnActiveList = productServiceInterface.initializeCartAddonActiveList(product, cart.addOnIds);
       _addOnQtyList = productServiceInterface.initializeCartAddonQuantityList(product, cart.addOnIds);
       _collapseVariation = productServiceInterface.initializeCollapseVariation(product.variations);
-    } else {
+
+    }else {
       _quantity = 1;
       _selectedVariations = productServiceInterface.initializeSelectedVariation(product!.variations);
       _variationsStock = productServiceInterface.initializeVariationsStock(product.variations);
       _collapseVariation = productServiceInterface.initializeCollapseVariation(product.variations);
       _addOnActiveList = productServiceInterface.initializeAddonActiveList(product.addOns);
       _addOnQtyList = productServiceInterface.initializeAddonQuantityList(product.addOns);
-    }
 
-    if (product != null) {
-      getVariationQuantity(productId: product.id ?? 0, categoryId: product.categoryId ?? 0);
     }
-
     setExistInCartForBottomSheet(product, selectedVariations);
   }
 
   String? checkOutOfStockVariationSelected(List<Variation>? variations) {
-    for (int i = 0; i < _selectedVariations.length; i++) {
-      for (int j = 0; j < _selectedVariations[i].length; j++) {
-        if (_selectedVariations[i][j]!) {
-          if (variations![i].variationValues![j].currentStock != null &&
-              variations[i].variationValues![j].currentStock! <= 0 &&
-              variations[i].variationValues![j].stockType != 'unlimited') {
+    for(int i=0; i< _selectedVariations.length; i++) {
+      for(int j=0; j< _selectedVariations[i].length; j++) {
+        if(_selectedVariations[i][j]!) {
+          if (variations![i].variationValues![j].currentStock != null && variations[i].variationValues![j].currentStock! <= 0 && variations[i].variationValues![j].stockType != 'unlimited') {
             return '${variations[i].variationValues![j].level} ${'variation_is_out_of_stock'.tr}';
           }
         }
@@ -322,7 +162,7 @@ class ProductController extends GetxController implements GetxService {
 
   int setExistInCart(Product product, {bool notify = true}) {
     _cartIndex = Get.find<CartController>().isExistInCart(product.id, null);
-    if (_cartIndex != -1) {
+    if(_cartIndex != -1) {
       _quantity = Get.find<CartController>().cartList[_cartIndex].quantity;
       _addOnActiveList = productServiceInterface.initializeCartAddonActiveList(product, Get.find<CartController>().cartList[_cartIndex].addOnIds!);
       _addOnQtyList = productServiceInterface.initializeCartAddonQuantityList(product, Get.find<CartController>().cartList[_cartIndex].addOnIds!);
@@ -331,18 +171,9 @@ class ProductController extends GetxController implements GetxService {
   }
 
   int setExistInCartForBottomSheet(Product product, List<List<bool?>>? selectedVariations, {bool notify = true}) {
-    _cartIndex = -1;
-    if (selectedVariations != null) {
-      for (int i = 0; i < Get.find<CartController>().cartList.length; i++) {
-        CartModel cartItem = Get.find<CartController>().cartList[i];
-        if (cartItem.product!.id == product.id && _areVariationsExactlyEqual(cartItem.variations!, selectedVariations)) {
-          _cartIndex = i;
-          break;
-        }
-      }
-    }
 
-    if (_cartIndex != -1) {
+    _cartIndex = productServiceInterface.isExistInCartForBottomSheet(Get.find<CartController>().cartList, product.id, null, selectedVariations);
+    if(_cartIndex != -1) {
       _quantity = Get.find<CartController>().cartList[_cartIndex].quantity;
       _addOnActiveList = productServiceInterface.initializeCartAddonActiveList(product, Get.find<CartController>().cartList[_cartIndex].addOnIds!);
       _addOnQtyList = productServiceInterface.initializeCartAddonQuantityList(product, Get.find<CartController>().cartList[_cartIndex].addOnIds!);
@@ -352,106 +183,79 @@ class ProductController extends GetxController implements GetxService {
     return _cartIndex;
   }
 
-  bool _areVariationsExactlyEqual(List<List<bool?>> variations1, List<List<bool?>> variations2) {
-    if (variations1.length != variations2.length) return false;
-
-    for (int i = 0; i < variations1.length; i++) {
-      if (variations1[i].length != variations2[i].length) return false;
-      for (int j = 0; j < variations1[i].length; j++) {
-        if (variations1[i][j] != variations2[i][j]) return false;
-      }
-    }
-    return true;
-  }
-
   void setAddOnQuantity(bool isIncrement, int index, String? stockType, int? addonStock) {
     _addOnQtyList[index] = productServiceInterface.setAddonQuantity(_addOnQtyList[index]!, isIncrement, stockType, addonStock);
     update();
   }
 
   void setQuantity(bool isIncrement, int? cartQuantityLimit, String? stockType, int? itemStock, bool isCampaign) {
-    _quantity = productServiceInterface.setQuantity(
-        isIncrement, cartQuantityLimit, _quantity!, _selectedVariations, _variationsStock, stockType, itemStock, isCampaign);
+    _quantity = productServiceInterface.setQuantity(isIncrement, cartQuantityLimit, _quantity!, _selectedVariations, _variationsStock, stockType, itemStock, isCampaign);
+    update();
+  }
+
+  void setCartVariationIndex(int index, int i, Product? product, bool isMultiSelect) {
+    _selectedVariations = productServiceInterface.setCartVariationIndex(index, i, product!.variations, isMultiSelect, _selectedVariations);
     update();
   }
 
   void addAddOn(bool isAdd, int index, String? stockType, int? stock) {
-    if (stock != null && (stock > 0 && stockType != 'unlimited') || (stockType == 'unlimited')) {
+    if(stock != null && (stock > 0 && stockType != 'unlimited') || (stockType == 'unlimited')) {
       _addOnActiveList[index] = isAdd;
-    }
+    }/* else {
+      // showCustomSnackBar('addon_out_of_stock'.tr, showToaster: true);
+    }*/
     update();
   }
 
-  void showMoreSpecificSection(int index) {
+  void showMoreSpecificSection(int index){
     _collapseVariation[index] = !_collapseVariation[index];
     update();
   }
 
   void productDirectlyAddToCart(Product? product, BuildContext context, {bool inStore = false, bool isCampaign = false}) {
+
     if (product!.variations == null || (product.variations != null && product.variations!.isEmpty)) {
       double price = product.price!;
       double discount = product.discount!;
       double discountPrice = PriceConverter.convertWithDiscount(price, discount, product.discountType)!;
 
       CartModel cartModel = CartModel(
-        null,
-        price,
-        discountPrice,
-        (price - discountPrice),
-        1,
-        [],
-        [],
-        false,
-        product,
-        [],
-        product.cartQuantityLimit,
-        [],
+        null, price, discountPrice, (price - discountPrice),
+        1, [], [], false, product, [], product.cartQuantityLimit, [],
       );
 
       OnlineCart onlineCart = OnlineCart(
-        null,
-        isCampaign ? null : product.id,
-        isCampaign ? product.id : null,
-        discountPrice.toString(),
-        [],
-        1,
-        [],
-        [],
-        [],
-        'Food',
+        null, isCampaign ? null : product.id, isCampaign ? product.id : null,
+        discountPrice.toString(), [], 1, [], [], [], 'Food',
       );
 
       setExistInCart(product);
 
       if (Get.find<CartController>().existAnotherRestaurantProduct(cartModel.product!.restaurantId)) {
-        Get.dialog(
-            ConfirmationDialogWidget(
-              icon: Images.warning,
-              title: 'are_you_sure_to_reset'.tr,
-              description: 'if_you_continue'.tr,
-              onYesPressed: () {
-                Get.find<CartController>().clearCartOnline().then((success) async {
-                  if (success) {
-                    Get.back();
-                    await Get.find<CartController>().addToCartOnline(onlineCart, fromDirectlyAdd: true);
-                  }
-                });
-              },
-            ),
-            barrierDismissible: false);
+        Get.dialog(ConfirmationDialogWidget(
+          icon: Images.warning,
+          title: 'are_you_sure_to_reset'.tr,
+          description: 'if_you_continue'.tr,
+          onYesPressed: () {
+            Get.find<CartController>().clearCartOnline().then((success) async {
+              if (success) {
+                Get.back();
+                await Get.find<CartController>().addToCartOnline(onlineCart, fromDirectlyAdd: true);
+              }
+            });
+          },
+        ), barrierDismissible: false);
       } else {
         Get.find<CartController>().addToCartOnline(onlineCart, fromDirectlyAdd: true);
       }
     } else {
-      ResponsiveHelper.isMobile(context)
-          ? Get.bottomSheet(
-              ProductBottomSheetWidget(product: product, isCampaign: false),
-              backgroundColor: Colors.transparent,
-              isScrollControlled: true,
-            )
-          : Get.dialog(
-              Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
-            );
+      ResponsiveHelper.isMobile(context) ? Get.bottomSheet(
+        ProductBottomSheetWidget(product: product, isCampaign: false),
+        backgroundColor: Colors.transparent, isScrollControlled: true,
+      ) : Get.dialog(
+        Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
+      );
     }
   }
+
 }
