@@ -462,7 +462,9 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                   style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
                                                 ) : const SizedBox(),
                                                 SizedBox(width: price > priceWithDiscount ? Dimensions.paddingSizeExtraSmall : 0),
-
+                                                //-----------------------------------------
+                                                // In this position
+                                                //------------------------------------------
                                                 Text(
                                                   '+${PriceConverter.convertPrice(product!.variations![index].variationValues![i].optionPrice, discount: discount, discountType: discountType, isVariation: true)}',
                                                   maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
@@ -482,7 +484,7 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
 
                             SizedBox(height: (product!.variations != null && product!.variations!.isNotEmpty) ? 0 : 0),
 
-
+// ---------------------------------addons started from here -------------------------------------------
                             product!.addOns!.isNotEmpty ? Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -605,6 +607,8 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                               ],
                             ) : const SizedBox(),
+
+                            // ---------------------------------addons started from here -------------------------------------------
 
                           ]),
                         ),

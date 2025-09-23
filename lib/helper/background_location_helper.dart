@@ -39,24 +39,24 @@ void onStart(ServiceInstance service) async {
     );
   }
 
-  Timer.periodic(const Duration(seconds: 10), (timer) async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 8),
-      );
-
-      // print("LAT: ${position.latitude}, LNG: ${position.longitude}");
-      // print("Time: ${DateTime.now()}");
-
-      // await FirebaseFirestore.instance.collection("locations").add({
-      //   "lat": position.latitude,
-      //   "lng": position.longitude,
-      //   "timestamp": FieldValue.serverTimestamp(),
-      // });
-
-
-    } catch (e) {
-    }
-  });
+  // Timer.periodic(const Duration(seconds: 10), (timer) async {
+  //   try {
+  //     Position position = await Geolocator.getCurrentPosition(
+  //       desiredAccuracy: LocationAccuracy.high,
+  //       timeLimit: const Duration(seconds: 8),
+  //     );
+  //
+  //     // print("LAT: ${position.latitude}, LNG: ${position.longitude}");
+  //     // print("Time: ${DateTime.now()}");
+  //
+  //     await FirebaseFirestore.instance.collection("locations").add({
+  //       "lat": position.latitude,
+  //       "lng": position.longitude,
+  //       "timestamp": FieldValue.serverTimestamp(),
+  //     });
+  //
+  //
+  //   } catch (e) {
+  //   }
+  // });
 }

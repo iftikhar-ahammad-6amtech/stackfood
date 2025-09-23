@@ -81,7 +81,6 @@ class CartProductWidget extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             cart.product!.imageFullUrl != null ? Stack(
                               children: [
