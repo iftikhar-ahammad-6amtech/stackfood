@@ -35,7 +35,8 @@ class CuisineViewWidget extends StatelessWidget {
               Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text('cuisine'.tr, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, fontWeight: FontWeight.w600)),
-                  ArrowIconButtonWidget(onTap: () => Get.toNamed(RouteHelper.getCuisineRoute())),
+                  //ArrowIconButtonWidget(onTap: () => Get.toNamed(RouteHelper.getCuisineRoute())),
+                  ArrowIconButtonWidget(onTap: () => Get.toNamed(RouteHelper.transaction)),
                 ]),
               ),
 

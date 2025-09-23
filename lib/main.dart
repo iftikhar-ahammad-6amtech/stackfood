@@ -27,7 +27,7 @@ import 'package:stackfood_multivendor/util/messages.dart';
 import 'package:url_strategy/url_strategy.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'helper/get_di.dart' as di;
-import 'helper/location_helper.dart';
+import 'helper/background_location_helper.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 

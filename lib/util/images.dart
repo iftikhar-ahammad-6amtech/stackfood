@@ -270,6 +270,7 @@ class Images {
   static const String cuisineBg = 'assets/image/cuisine_bg.svg';
   static const String deliveryLocation = 'assets/image/delivery_location.svg';
   static const String enjoyIcon = 'assets/image/enjoy_image.svg';
+  static const String sslCommerze = 'assets/image/sslcommerz.png';
 
   static const String confirmDineIn = 'assets/image/confirm_dine_in.gif';
   static const String cookingDineIn = 'assets/image/cooking_gif.gif';

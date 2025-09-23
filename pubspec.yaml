@@ -71,6 +71,7 @@ dependencies:
   skeletonizer:
   shimmer:
   flutter_background_service: ^5.1.0
+  flutter_sslcommerz: ^2.5.1
 
 
 dev_dependencies:

@@ -75,6 +75,7 @@ import 'package:stackfood_multivendor/features/splash/controllers/splash_control
 import 'package:stackfood_multivendor/features/splash/domain/models/deep_link_body.dart';
 import 'package:stackfood_multivendor/features/splash/screens/splash_screen.dart';
 import 'package:stackfood_multivendor/features/support/screens/support_screen.dart';
+import 'package:stackfood_multivendor/features/transaction/screens/ssl_payment_gateway_screen.dart';
 import 'package:stackfood_multivendor/features/update/screens/update_screen.dart';
 import 'package:stackfood_multivendor/features/verification/screens/forget_pass_screen.dart';
 import 'package:stackfood_multivendor/features/verification/screens/new_pass_screen.dart';
@@ -148,6 +149,7 @@ class RouteHelper {
   static const String favourite = '/favourite-screen';
   static const String newUserSetupScreen = '/new-user-setup-screen';
   static const String dineInRestaurant = '/dine-in-restaurant';
+  static const String transaction = '/transaction';
 
   static String getInitialRoute({bool fromSplash = false}) => '$initial?from-splash=$fromSplash';
   static String getSplashRoute(NotificationBodyModel? body, DeepLinkBody? linkBody) {
@@ -341,6 +343,7 @@ class RouteHelper {
         }),
     GetPage(name: googleMap, page: () => GoogleMapScreen()),
     GetPage(name: foodList, page: () => FoodListScreen()),
+    GetPage(name: transaction, page: () => SSLCommerzPayment()),
     GetPage(name: language, page: () => LanguageScreen(fromMenu: Get.parameters['page'] == 'menu')),
     GetPage(name: onBoarding, page: () => OnBoardingScreen()),
     GetPage(
