@@ -1,25 +1,24 @@
+import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
 import 'package:stackfood_multivendor/api/api_checker.dart';
 import 'package:stackfood_multivendor/common/models/online_cart_model.dart';
 import 'package:stackfood_multivendor/common/models/product_model.dart';
 import 'package:stackfood_multivendor/common/widgets/cart_snackbar_widget.dart';
 import 'package:stackfood_multivendor/common/widgets/custom_snackbar_widget.dart';
-import 'package:stackfood_multivendor/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
 import 'package:stackfood_multivendor/features/cart/domain/services/cart_service_interface.dart';
+import 'package:stackfood_multivendor/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:stackfood_multivendor/features/product/controllers/product_controller.dart';
 import 'package:stackfood_multivendor/features/restaurant/controllers/restaurant_controller.dart';
 import 'package:stackfood_multivendor/helper/auth_helper.dart';
 import 'package:stackfood_multivendor/helper/date_converter.dart';
 import 'package:stackfood_multivendor/helper/price_converter.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:get/get.dart';
 import 'package:stackfood_multivendor/helper/route_helper.dart';
 
 class CartController extends GetxController implements GetxService {
   final CartServiceInterface cartServiceInterface;
 
   CartController({required this.cartServiceInterface});
-
 
   List<CartModel> _cartList = [];
   List<CartModel> get cartList => _cartList;
@@ -48,7 +47,13 @@ class CartController extends GetxController implements GetxService {
   int _notAvailableIndex = -1;
   int get notAvailableIndex => _notAvailableIndex;
 
-  List<String> notAvailableList = ['Remove it from my cart', 'I’ll wait until it’s restocked', 'Please cancel the order', 'Call me ASAP', 'Notify me when it’s back'];
+  List<String> notAvailableList = [
+    'Remove it from my cart',
+    'I’ll wait until it’s restocked',
+    'Please cancel the order',
+    'Call me ASAP',
+    'Notify me when it’s back'
+  ];
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -67,7 +72,7 @@ class CartController extends GetxController implements GetxService {
 
   void toggleExtraPackage({bool willUpdate = true}) {
     _needExtraPackage = !_needExtraPackage;
-    if(willUpdate) {
+    if (willUpdate) {
       update();
     }
   }
@@ -77,18 +82,17 @@ class CartController extends GetxController implements GetxService {
     update();
   }
 
-  double calculationCart(){
-    _itemPrice = 0 ;
+  double calculationCart() {
+    _itemPrice = 0;
     _itemDiscountPrice = 0;
     _subTotal = 0;
     _addOnsPrice = 0;
-    _availableList= [];
+    _availableList = [];
     _addOnsList = [];
     _variationPrice = 0;
     double variationWithoutDiscountPrice = 0;
     double variationPrice = 0;
     for (var cartModel in _cartList) {
-
       variationWithoutDiscountPrice = 0;
       variationPrice = 0;
 
@@ -102,31 +106,77 @@ class CartController extends GetxController implements GetxService {
 
       _addOnsPrice = cartServiceInterface.calculateAddonsPrice(addOnList, _addOnsPrice, cartModel);
 
-      variationWithoutDiscountPrice = cartServiceInterface.calculateVariationWithoutDiscountPrice(cartModel, variationWithoutDiscountPrice, discount, discountType);
+      variationWithoutDiscountPrice =
+          cartServiceInterface.calculateVariationWithoutDiscountPrice(cartModel, variationWithoutDiscountPrice, discount, discountType);
       variationPrice = cartServiceInterface.calculateVariationPrice(cartModel, variationPrice);
 
       double price = (cartModel.product!.price! * cartModel.quantity!);
-      double discountPrice =  (price - (PriceConverter.convertWithDiscount(cartModel.product!.price!, discount, discountType)! * cartModel.quantity!));
+      double discountPrice = (price - (PriceConverter.convertWithDiscount(cartModel.product!.price!, discount, discountType)! * cartModel.quantity!));
 
       _variationPrice += variationPrice;
       _itemPrice = _itemPrice + price;
       _itemDiscountPrice = _itemDiscountPrice + discountPrice + (variationPrice - variationWithoutDiscountPrice);
 
-      debugPrint('==check : ${_cartList.indexOf(cartModel)} ====> $_itemDiscountPrice = $_itemDiscountPrice + $discountPrice + ($variationPrice - $variationWithoutDiscountPrice)');
+      debugPrint(
+          '==check : ${_cartList.indexOf(cartModel)} ====> $_itemDiscountPrice = $_itemDiscountPrice + $discountPrice + ($variationPrice - $variationWithoutDiscountPrice)');
     }
     _subTotal = (_itemPrice - _itemDiscountPrice) + _addOnsPrice + _variationPrice;
 
     if (Get.find<RestaurantController>().restaurant != null && Get.find<RestaurantController>().restaurant!.discount != null) {
-      if (Get.find<RestaurantController>().restaurant!.discount!.maxDiscount != 0 && Get.find<RestaurantController>().restaurant!.discount!.maxDiscount! < _itemDiscountPrice) {
+      if (Get.find<RestaurantController>().restaurant!.discount!.maxDiscount != 0 &&
+          Get.find<RestaurantController>().restaurant!.discount!.maxDiscount! < _itemDiscountPrice) {
         _itemDiscountPrice = Get.find<RestaurantController>().restaurant!.discount!.maxDiscount!;
         _subTotal = (_itemPrice - _itemDiscountPrice) + _addOnsPrice + _variationPrice;
       }
-      if (Get.find<RestaurantController>().restaurant!.discount!.minPurchase != 0 && Get.find<RestaurantController>().restaurant!.discount!.minPurchase! > _subTotal) {
+      if (Get.find<RestaurantController>().restaurant!.discount!.minPurchase != 0 &&
+          Get.find<RestaurantController>().restaurant!.discount!.minPurchase! > _subTotal) {
         _itemDiscountPrice = 0;
         _subTotal = (_itemPrice - _itemDiscountPrice) + _addOnsPrice + _variationPrice;
       }
     }
     return _subTotal;
+  }
+
+  Future<void> syncLocalQuantitiesWithCartData() async {
+    for (int i = 0; i < _cartList.length; i++) {
+      CartModel cart = _cartList[i];
+
+      if (cart.product?.variations != null) {
+        for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
+          for (int valueIndex = 0; valueIndex < cart.product!.variations![varIndex].variationValues!.length; valueIndex++) {
+            if (cart.variations![varIndex][valueIndex] == true) {
+              print('  - Selected: ${cart.product!.variations![varIndex].variationValues![valueIndex].level}');
+            }
+          }
+        }
+      }
+
+      Map<String, int> localQuantities =
+          await Get.find<ProductController>().getLocalVariationQuantitiesForDisplay(cart.product?.id, cart.variations ?? [], cart.product);
+
+      if (localQuantities.isNotEmpty && cart.product?.variations != null) {
+        for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
+          for (int valueIndex = 0; valueIndex < cart.product!.variations![varIndex].variationValues!.length; valueIndex++) {
+            if (cart.variations![varIndex][valueIndex] == true) {
+              String originalLevel = cart.product!.variations![varIndex].variationValues![valueIndex].level!;
+              int quantity = localQuantities[originalLevel] ?? 1;
+
+              String newLevel = '$originalLevel $quantity';
+
+              cart.product!.variations![varIndex].variationValues![valueIndex].level = newLevel;
+            }
+          }
+        }
+
+        for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
+          for (int valueIndex = 0; valueIndex < cart.product!.variations![varIndex].variationValues!.length; valueIndex++) {
+            if (cart.variations![varIndex][valueIndex] == true) {}
+          }
+        }
+      } else {}
+    }
+
+    update();
   }
 
   Future<int?> reorderAddToCart(List<OnlineCart> cartList) async {
@@ -149,7 +199,11 @@ class CartController extends GetxController implements GetxService {
 
   void removeFromCart(int index) {
     _isLoading = true;
-    int cartId = _cartList[index].id!;
+
+    CartModel cartToRemove = _cartList[index];
+    int cartId = cartToRemove.id!;
+    Get.find<ProductController>().deleteLocalVariationQuantities(cartToRemove.product?.id, cartToRemove.variations ?? [], cartToRemove.product);
+
     _cartList.removeAt(index);
     update();
     removeCartItemOnline(cartId);
@@ -164,11 +218,10 @@ class CartController extends GetxController implements GetxService {
 
   Future<void> clearCartList() async {
     _cartList = [];
-    if(AuthHelper.isLoggedIn() || AuthHelper.isGuestLoggedIn()) {
+    if (AuthHelper.isLoggedIn() || AuthHelper.isGuestLoggedIn()) {
       await clearCartOnline();
     }
   }
-
 
   int isExistInCart(int? productID, int? cartIndex) {
     return cartServiceInterface.isExistInCart(productID, cartIndex, _cartList);
@@ -178,16 +231,16 @@ class CartController extends GetxController implements GetxService {
     return cartServiceInterface.existAnotherRestaurantProduct(restaurantID, _cartList);
   }
 
-  void updateCutlery({bool isUpdate = true}){
+  void updateCutlery({bool isUpdate = true}) {
     _addCutlery = !_addCutlery;
-    if(isUpdate) {
+    if (isUpdate) {
       update();
     }
   }
 
-  void setAvailableIndex(int index, {bool willUpdate = true}){
+  void setAvailableIndex(int index, {bool willUpdate = true}) {
     _notAvailableIndex = cartServiceInterface.setAvailableIndex(index, _notAvailableIndex);
-    if(willUpdate) {
+    if (willUpdate) {
       update();
     }
   }
@@ -201,19 +254,19 @@ class CartController extends GetxController implements GetxService {
     update();
     Response response = await cartServiceInterface.addToCartOnline(onlineCart, AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
 
-    if(response.statusCode == 200) {
+    if (response.statusCode == 200) {
       List<OnlineCartModel> onlineCartList = [];
       response.body.forEach((cart) => onlineCartList.add(OnlineCartModel.fromJson(cart)));
       _cartList = [];
       _cartList.addAll(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
       calculationCart();
-      if(!fromDirectlyAdd) {
+      if (!fromDirectlyAdd) {
         Get.back();
       }
-      if(!Get.currentRoute.contains(RouteHelper.restaurant)) {
+      if (!Get.currentRoute.contains(RouteHelper.restaurant)) {
         showCartSnackBarWidget();
       }
-    } else if(response.statusCode == 403 && response.body['errors'][0]['code'] == 'stock_out') {
+    } else if (response.statusCode == 403 && response.body['errors'][0]['code'] == 'stock_out') {
       showCustomSnackBar(response.body['errors'][0]['message']);
       Get.find<ProductController>().getProductDetails(onlineCart.itemId!, existCartData);
     } else {
@@ -228,7 +281,7 @@ class CartController extends GetxController implements GetxService {
     _isLoading = true;
     update();
     Response response = await cartServiceInterface.addMultipleCartItemOnline(cartList);
-    if(response.statusCode == 200) {
+    if (response.statusCode == 200) {
       List<OnlineCartModel> onlineCartList = [];
       response.body.forEach((cart) => onlineCartList.add(OnlineCartModel.fromJson(cart)));
       _cartList = [];
@@ -244,17 +297,17 @@ class CartController extends GetxController implements GetxService {
     _isLoading = true;
     update();
     Response response = await cartServiceInterface.updateCartOnline(onlineCart, AuthHelper.isLoggedIn() ? null : int.parse(AuthHelper.getGuestId()));
-    if(response.statusCode == 200) {
+    if (response.statusCode == 200) {
       List<OnlineCartModel> onlineCartList = [];
       response.body.forEach((cart) => onlineCartList.add(OnlineCartModel.fromJson(cart)));
       _cartList = [];
       _cartList.addAll(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
       calculationCart();
       Get.back();
-      if(!Get.currentRoute.contains(RouteHelper.restaurant)) {
+      if (!Get.currentRoute.contains(RouteHelper.restaurant)) {
         showCartSnackBarWidget();
       }
-    } else if(response.statusCode == 403 && response.body['errors'][0]['code'] == 'stock_out') {
+    } else if (response.statusCode == 403 && response.body['errors'][0]['code'] == 'stock_out') {
       showCustomSnackBar(response.body['errors'][0]['message']);
       Get.find<ProductController>().getProductDetails(onlineCart.itemId!, existCartData);
     } else {
@@ -267,8 +320,9 @@ class CartController extends GetxController implements GetxService {
   Future<void> updateCartQuantityOnline(int cartId, double price, int quantity) async {
     // _isLoading = true;
     // update();
-    bool success = await cartServiceInterface.updateCartQuantityOnline(cartId, price, quantity, AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
-    if(success) {
+    bool success =
+        await cartServiceInterface.updateCartQuantityOnline(cartId, price, quantity, AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
+    if (success) {
       getCartDataOnline();
       calculationCart();
     }
@@ -281,6 +335,9 @@ class CartController extends GetxController implements GetxService {
     List<OnlineCartModel> onlineCartList = await cartServiceInterface.getCartDataOnline(AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
     _cartList = [];
     _cartList.addAll(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
+
+    await syncLocalQuantitiesWithCartData();
+
     calculationCart();
     _isLoading = false;
     update();
@@ -301,7 +358,7 @@ class CartController extends GetxController implements GetxService {
     _isClearCartLoading = true;
     update();
     bool success = await cartServiceInterface.clearCartOnline(AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
-    if(success) {
+    if (success) {
       getCartDataOnline();
     }
     _isLoading = false;
@@ -314,5 +371,4 @@ class CartController extends GetxController implements GetxService {
     _isExpanded = setExpand;
     update();
   }
-
 }

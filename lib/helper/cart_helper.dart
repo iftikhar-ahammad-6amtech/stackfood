@@ -1,22 +1,22 @@
 import 'package:stackfood_multivendor/common/models/online_cart_model.dart';
-import 'package:stackfood_multivendor/features/checkout/domain/models/place_order_body_model.dart';
-import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
-import 'package:stackfood_multivendor/common/models/product_model.dart';
 import 'package:stackfood_multivendor/common/models/product_model.dart' as pv;
+import 'package:stackfood_multivendor/common/models/product_model.dart';
+import 'package:stackfood_multivendor/features/cart/domain/models/cart_model.dart';
+import 'package:stackfood_multivendor/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:stackfood_multivendor/helper/price_converter.dart';
 
 class CartHelper {
-
-  static (List<OrderVariation>, List<int?>) getSelectedVariations ({required List<pv.Variation>? productVariations, required List<List<bool?>> selectedVariations}) {
+  static (List<OrderVariation>, List<int?>) getSelectedVariations(
+      {required List<pv.Variation>? productVariations, required List<List<bool?>> selectedVariations}) {
     List<OrderVariation> variations = [];
     List<int?> optionIds = [];
-    for(int i=0; i<productVariations!.length; i++) {
-      if(selectedVariations[i].contains(true)) {
+    for (int i = 0; i < productVariations!.length; i++) {
+      if (selectedVariations[i].contains(true)) {
         variations.add(OrderVariation(name: productVariations[i].name, values: OrderVariationValue(label: [])));
-        for(int j=0; j<productVariations[i].variationValues!.length; j++) {
-          if(selectedVariations[i][j]!) {
-            variations[variations.length-1].values!.label!.add(productVariations[i].variationValues![j].level);
-            if(productVariations[i].variationValues![j].optionId != null) {
+        for (int j = 0; j < productVariations[i].variationValues!.length; j++) {
+          if (selectedVariations[i][j]!) {
+            variations[variations.length - 1].values!.label!.add(productVariations[i].variationValues![j].level);
+            if (productVariations[i].variationValues![j].optionId != null) {
               optionIds.add(productVariations[i].variationValues![j].optionId);
             }
           }
@@ -27,7 +27,7 @@ class CartHelper {
     return (variations, optionIds);
   }
 
-  static List<int?> getSelectedAddonIds({required List<AddOn> addOnIdList }) {
+  static List<int?> getSelectedAddonIds({required List<AddOn> addOnIdList}) {
     List<int?> listOfAddOnId = [];
     for (var addOn in addOnIdList) {
       listOfAddOnId.add(addOn.id);
@@ -35,7 +35,7 @@ class CartHelper {
     return listOfAddOnId;
   }
 
-  static List<int?> getSelectedAddonQtnList({required List<AddOn> addOnIdList }) {
+  static List<int?> getSelectedAddonQtnList({required List<AddOn> addOnIdList}) {
     List<int?> listOfAddOnQty = [];
     for (var addOn in addOnIdList) {
       listOfAddOnQty.add(addOn.quantity);
@@ -44,7 +44,6 @@ class CartHelper {
   }
 
   static List<CartModel> formatOnlineCartToLocalCart({required List<OnlineCartModel> onlineCartModel}) {
-
     List<CartModel> cartList = [];
     for (OnlineCartModel cart in onlineCartModel) {
       double price = cart.price!;
@@ -59,13 +58,13 @@ class CartHelper {
       List<bool> collapsVariation = [];
       List<List<int?>> variationsStock = [];
 
-      for(int index=0; index<cart.product!.variations!.length; index++) {
+      for (int index = 0; index < cart.product!.variations!.length; index++) {
         selectedFoodVariations.add([]);
         collapsVariation.add(true);
         variationsStock.add([]);
-        for(int i=0; i < cart.product!.variations![index].variationValues!.length; i++) {
+        for (int i = 0; i < cart.product!.variations![index].variationValues!.length; i++) {
           variationsStock[index].add(cart.product!.variations![index].variationValues![i].currentStock);
-          if(cart.product!.variations![index].variationValues![i].isSelected ?? false){
+          if (cart.product!.variations![index].variationValues![i].isSelected ?? false) {
             selectedFoodVariations[index].add(true);
           } else {
             selectedFoodVariations[index].add(false);
@@ -77,8 +76,8 @@ class CartHelper {
       List<AddOns> addOnsList = [];
       for (int index = 0; index < cart.addOnIds!.length; index++) {
         addOnIdList.add(AddOn(id: cart.addOnIds![index], quantity: cart.addOnQtys![index]));
-        for (int i=0; i< cart.product!.addOns!.length; i++) {
-          if(cart.addOnIds![index] == cart.product!.addOns![i].id) {
+        for (int i = 0; i < cart.product!.addOns!.length; i++) {
+          if (cart.addOnIds![index] == cart.product!.addOns![i].id) {
             addOnsList.add(AddOns(id: cart.product!.addOns![i].id, name: cart.product!.addOns![i].name, price: cart.product!.addOns![i].price));
           }
         }
@@ -88,35 +87,66 @@ class CartHelper {
 
       cartList.add(
         CartModel(
-          cart.id, price, discountedPrice, discountAmount, quantity,
-          addOnIdList, addOnsList, false, cart.product, selectedFoodVariations, quantityLimit, variationsStock,
+          cart.id,
+          price,
+          discountedPrice,
+          discountAmount,
+          quantity,
+          addOnIdList,
+          addOnsList,
+          false,
+          cart.product,
+          selectedFoodVariations,
+          quantityLimit,
+          variationsStock,
         ),
       );
-
     }
-
 
     return cartList;
   }
 
+  // static String setupVariationText({required CartModel cart}) {
+  //   String variationText = '';
+  //
+  //   if(cart.variations!.isNotEmpty) {
+  //     for(int index=0; index<cart.variations!.length; index++) {
+  //       if(cart.variations![index].isNotEmpty && cart.variations![index].contains(true)) {
+  //         variationText = '$variationText${variationText.isNotEmpty ? ', ' : ''}${cart.product!.variations![index].name} (';
+  //
+  //         for(int i=0; i<cart.variations![index].length; i++) {
+  //           if(cart.variations![index][i]!) {
+  //             variationText = '$variationText${variationText.endsWith('(') ? '' : ', '}${cart.product!.variations![index].variationValues![i].level}';
+  //           }
+  //         }
+  //         variationText = '$variationText)';
+  //       }
+  //     }
+  //   }
+  //
+  //   return variationText;
+  // }
+  // In cart_helper.dart - modify existing method
+
   static String setupVariationText({required CartModel cart}) {
     String variationText = '';
+    if (cart.product!.variations != null) {
+      for (int index = 0; index < cart.product!.variations!.length; index++) {
+        if (cart.variations![index].contains(true)) {
+          variationText += '${cart.product!.variations![index].name}: ';
 
-    if(cart.variations!.isNotEmpty) {
-      for(int index=0; index<cart.variations!.length; index++) {
-        if(cart.variations![index].isNotEmpty && cart.variations![index].contains(true)) {
-          variationText = '$variationText${variationText.isNotEmpty ? ', ' : ''}${cart.product!.variations![index].name} (';
-
-          for(int i=0; i<cart.variations![index].length; i++) {
-            if(cart.variations![index][i]!) {
-              variationText = '$variationText${variationText.endsWith('(') ? '' : ', '}${cart.product!.variations![index].variationValues![i].level}';
+          List<String> selectedVariations = [];
+          for (int i = 0; i < cart.product!.variations![index].variationValues!.length; i++) {
+            if (cart.variations![index][i]!) {
+              String level = cart.product!.variations![index].variationValues![i].level!;
+              selectedVariations.add(level);
             }
           }
-          variationText = '$variationText)';
+
+          variationText += '${selectedVariations.join(', ')}${index == cart.product!.variations!.length - 1 ? '' : ',  '}';
         }
       }
     }
-
     return variationText;
   }
 
