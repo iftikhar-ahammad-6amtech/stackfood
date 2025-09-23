@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_sslcommerz/model/SSLCSdkType.dart';
 import 'package:flutter_sslcommerz/model/SSLCommerzInitialization.dart';
@@ -10,7 +8,6 @@ import 'package:stackfood_multivendor/common/widgets/custom_snackbar_widget.dart
 import 'package:stackfood_multivendor/util/dimensions.dart';
 import 'package:stackfood_multivendor/util/images.dart';
 import 'package:stackfood_multivendor/util/styles.dart';
-
 
 class SSLCommerzPayment extends StatefulWidget {
   const SSLCommerzPayment({super.key});
@@ -56,7 +53,7 @@ class _SSLCommerzPaymentState extends State<SSLCommerzPayment> {
     return Scaffold(
       appBar: CustomAppBarWidget(title: 'SSLCommerz Payment',bgColor: Theme.of(context).primaryColor),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
 
             Container(
