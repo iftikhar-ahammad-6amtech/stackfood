@@ -343,7 +343,7 @@ class RouteHelper {
         }),
     GetPage(name: googleMap, page: () => GoogleMapScreen()),
     GetPage(name: foodList, page: () => FoodListScreen()),
-    GetPage(name: transaction, page: () => SSLCommerzPayment()),
+    GetPage(name: transaction, page: () => SSLPaymentGatewayScreen()),
     GetPage(name: language, page: () => LanguageScreen(fromMenu: Get.parameters['page'] == 'menu')),
     GetPage(name: onBoarding, page: () => OnBoardingScreen()),
     GetPage(

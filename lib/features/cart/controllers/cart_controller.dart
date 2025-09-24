@@ -141,16 +141,6 @@ class CartController extends GetxController implements GetxService {
     for (int i = 0; i < _cartList.length; i++) {
       CartModel cart = _cartList[i];
 
-      if (cart.product?.variations != null) {
-        for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
-          for (int valueIndex = 0; valueIndex < cart.product!.variations![varIndex].variationValues!.length; valueIndex++) {
-            if (cart.variations![varIndex][valueIndex] == true) {
-              print('  - Selected: ${cart.product!.variations![varIndex].variationValues![valueIndex].level}');
-            }
-          }
-        }
-      }
-
       Map<String, int> localQuantities =
           await Get.find<ProductController>().getLocalVariationQuantitiesForDisplay(cart.product?.id, cart.variations ?? [], cart.product);
 
@@ -165,12 +155,6 @@ class CartController extends GetxController implements GetxService {
 
               cart.product!.variations![varIndex].variationValues![valueIndex].level = newLevel;
             }
-          }
-        }
-
-        for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
-          for (int valueIndex = 0; valueIndex < cart.product!.variations![varIndex].variationValues!.length; valueIndex++) {
-            if (cart.variations![varIndex][valueIndex] == true) {}
           }
         }
       } else {}

@@ -487,47 +487,7 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                           ? Theme.of(context).primaryColor
                                                                           : Theme.of(context).disabledColor),
                                                                 ),
-                                                          // productController.selectedVariations[index][i]!
-                                                          //     ? Container(
-                                                          //         margin: EdgeInsets.only(left: 8),
-                                                          //         height: 25,
-                                                          //         width: 90,
-                                                          //         decoration: BoxDecoration(
-                                                          //             borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                                          //             color: Theme.of(context).cardColor,
-                                                          //             border: Border.all(color: Theme.of(context).primaryColor, width: 1)),
-                                                          //         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                          //           Expanded(
-                                                          //             child: InkWell(
-                                                          //               onTap: () {
-                                                          //                 productController.setVariationQuantity(
-                                                          //                     index, product!.variations![index].variationValues![i].level!, false);
-                                                          //               },
-                                                          //               child: Center(
-                                                          //                   child:
-                                                          //                       Icon(Icons.remove, size: 18, color: Theme.of(context).primaryColor)),
-                                                          //             ),
-                                                          //           ),
-                                                          //           Text(
-                                                          //             productController.variationQuantities[index]
-                                                          //                         [product!.variations![index].variationValues![i].level!]
-                                                          //                     ?.toString() ??
-                                                          //                 '1',
-                                                          //             style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-                                                          //           ),
-                                                          //           Expanded(
-                                                          //             child: InkWell(
-                                                          //               onTap: () {
-                                                          //                 productController.setVariationQuantity(
-                                                          //                     index, product!.variations![index].variationValues![i].level!, true);
-                                                          //               },
-                                                          //               child: Center(
-                                                          //                   child: Icon(Icons.add, size: 18, color: Theme.of(context).primaryColor)),
-                                                          //             ),
-                                                          //           ),
-                                                          //         ]),
-                                                          //       )
-                                                          //     : const SizedBox(),
+
                                                           Flexible(
                                                             child: Text(
                                                               product!.variations![index].variationValues![i].level!.trim(),
@@ -589,12 +549,9 @@ class _ProductBottomSheetWidgetState extends State<ProductBottomSheetWidget> {
                                                                   child: InkWell(
                                                                     onTap: () {
                                                                       int currentQty = productController.variationQuantities[index]
-                                                                              [product!.variations![index].variationValues![i].level!] ??
-                                                                          1;
+                                                                      [product!.variations![index].variationValues![i].level!] ?? 1;
                                                                       if (currentQty > 1) {
-                                                                        productController.setVariationQuantity(
-                                                                            index, product!.variations![index].variationValues![i].level!, false);
-                                                                      }
+                                                                        productController.setVariationQuantity(index, product!.variations![index].variationValues![i].level!, false);}
                                                                     },
                                                                     child: Center(
                                                                         child: Icon(Icons.remove, size: 18, color: Theme.of(context).primaryColor)),

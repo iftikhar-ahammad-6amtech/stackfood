@@ -9,17 +9,17 @@ import 'package:stackfood_multivendor/util/dimensions.dart';
 import 'package:stackfood_multivendor/util/images.dart';
 import 'package:stackfood_multivendor/util/styles.dart';
 
-class SSLCommerzPayment extends StatefulWidget {
-  const SSLCommerzPayment({super.key});
+class SSLPaymentGatewayScreen extends StatefulWidget {
+  const SSLPaymentGatewayScreen({super.key});
 
   @override
-  State<SSLCommerzPayment> createState() => _SSLCommerzPaymentState();
+  State<SSLPaymentGatewayScreen> createState() => _SSLPaymentGatewayScreenState();
 }
 
-class _SSLCommerzPaymentState extends State<SSLCommerzPayment> {
+class _SSLPaymentGatewayScreenState extends State<SSLPaymentGatewayScreen> {
   double totalPrice = 1.0;
 
-  void sslcommerzPayment() async {
+  void sslCommerzPayment() async {
     Sslcommerz sslcommerz = Sslcommerz(
       initializer: SSLCommerzInitialization(
         multi_card_name: "visa,master,bkash",
@@ -78,13 +78,13 @@ class _SSLCommerzPaymentState extends State<SSLCommerzPayment> {
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: ElevatedButton(onPressed: sslcommerzPayment, style: ElevatedButton.styleFrom(
+              child: ElevatedButton(onPressed: sslCommerzPayment, style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).primaryColor,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
                 ),
                 child: Text(
                   'Pay with SSLCommerz',
-                  style: robotoMedium.copyWith(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w600),
+                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

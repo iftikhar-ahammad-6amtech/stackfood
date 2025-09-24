@@ -156,7 +156,6 @@ class ProductController extends GetxController implements GetxService {
     _collapseVariation = [];
     _initializeVariationQuantities(product);
     loadVariationQuantitiesFromPrefs(product?.id);
-    _loadVariationQuantitiesFromPrefs(product?.id);
     if (cart != null) {
       _quantity = cart.quantity;
       _selectedVariations.addAll(cart.variations!);
@@ -278,26 +277,6 @@ class ProductController extends GetxController implements GetxService {
     String key = _generateVariationKeyForDisplay(productId, selectedVariations, product);
 
     await prefs.remove(key);
-  }
-
-  Future<void> _loadVariationQuantitiesFromPrefs(int? productId) async {
-    if (productId == null) return;
-
-    final prefs = await SharedPreferences.getInstance();
-    String key = 'variation_quantities_$productId';
-
-    String? savedData = prefs.getString(key);
-    if (savedData != null) {
-      Map<String, dynamic> decodedData = jsonDecode(savedData);
-
-      for (int i = 0; i < _variationQuantities.length; i++) {
-        String variationKey = 'variation_$i';
-        if (decodedData.containsKey(variationKey)) {
-          _variationQuantities[i] = Map<String, int>.from(decodedData[variationKey]);
-        }
-      }
-      update();
-    }
   }
 
   String _generateVariationKey(int? productId) {
