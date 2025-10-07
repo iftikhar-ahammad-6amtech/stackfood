@@ -147,15 +147,17 @@ class ProductController extends GetxController implements GetxService {
     }
   }
 
-  void initData(Product? product, CartModel? cart) {
+  Future<void> initData(Product? product, CartModel? cart) async {
+    _product = product;
     _canAddToCartProduct = true;
     _selectedVariations = [];
     _variationsStock = [];
     _addOnQtyList = [];
     _addOnActiveList = [];
     _collapseVariation = [];
+
     _initializeVariationQuantities(product);
-    loadVariationQuantitiesFromPrefs(product?.id);
+
     if (cart != null) {
       _quantity = cart.quantity;
       _selectedVariations.addAll(cart.variations!);
@@ -163,6 +165,7 @@ class ProductController extends GetxController implements GetxService {
       _addOnActiveList = productServiceInterface.initializeCartAddonActiveList(product, cart.addOnIds);
       _addOnQtyList = productServiceInterface.initializeCartAddonQuantityList(product, cart.addOnIds);
       _collapseVariation = productServiceInterface.initializeCollapseVariation(product.variations);
+      await loadVariationQuantitiesFromPrefs(product.id);
     } else {
       _quantity = 1;
       _selectedVariations = productServiceInterface.initializeSelectedVariation(product!.variations);
@@ -170,9 +173,12 @@ class ProductController extends GetxController implements GetxService {
       _collapseVariation = productServiceInterface.initializeCollapseVariation(product.variations);
       _addOnActiveList = productServiceInterface.initializeAddonActiveList(product.addOns);
       _addOnQtyList = productServiceInterface.initializeAddonQuantityList(product.addOns);
+      await loadVariationQuantitiesFromPrefs(product?.id);
     }
+
     setExistInCartForBottomSheet(product, selectedVariations);
   }
+
 
   Future<void> saveVariationQuantitiesToPrefs(int? productId) async {
     if (productId == null) return;
@@ -208,24 +214,38 @@ class ProductController extends GetxController implements GetxService {
     if (productId == null) return;
 
     final prefs = await SharedPreferences.getInstance();
-    String key = 'variation_quantities_$productId';
+    String key = _generateVariationKey(productId);
 
     String? savedData = prefs.getString(key);
+
     if (savedData != null) {
       Map<String, dynamic> decodedData = jsonDecode(savedData);
 
       for (int i = 0; i < _variationQuantities.length; i++) {
         String variationKey = 'variation_$i';
-        if (decodedData.containsKey(variationKey)) {
-          Map<String, int> savedVariations = Map<String, int>.from(decodedData[variationKey]);
 
+        if (decodedData.containsKey(variationKey)) {
+          Map<String, dynamic> savedVariations =
+          Map<String, dynamic>.from(decodedData[variationKey]);
           savedVariations.forEach((level, quantity) {
-            _variationQuantities[i][level] = quantity;
+            int q;
+            if (quantity is int) {q = quantity;}
+            else {q = int.tryParse(quantity.toString()) ?? 1;}
+            _variationQuantities[i][level] = q;
+          });
+        } else {_variationQuantities[i].forEach((level, _) {
+            _variationQuantities[i][level] = 1;
           });
         }
       }
-      update();
+    } else {
+      for (int i = 0; i < _variationQuantities.length; i++) {
+        _variationQuantities[i].forEach((level, _) {
+          _variationQuantities[i][level] = 1;
+        });
+      }
     }
+    update();
   }
 
   Future<Map<String, int>> getLocalVariationQuantitiesForDisplay(int? productId, List<List<bool?>> selectedVariations, Product? product) async {
@@ -427,13 +447,13 @@ class ProductController extends GetxController implements GetxService {
     } else {
       ResponsiveHelper.isMobile(context)
           ? Get.bottomSheet(
-              ProductBottomSheetWidget(product: product, isCampaign: false),
-              backgroundColor: Colors.transparent,
-              isScrollControlled: true,
-            )
+        ProductBottomSheetWidget(product: product, isCampaign: false),
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+      )
           : Get.dialog(
-              Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
-            );
+        Dialog(child: ProductBottomSheetWidget(product: product, isCampaign: false)),
+      );
     }
   }
 }

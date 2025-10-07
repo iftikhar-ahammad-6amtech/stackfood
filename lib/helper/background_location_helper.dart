@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -21,7 +20,6 @@ Future<void> initializeService() async {
       onBackground: onIosBackground,
     ),
   );
-
   await service.startService();
 }
 
@@ -49,12 +47,11 @@ void onStart(ServiceInstance service) async {
       // print("Lat: ${position.latitude}, Lng: ${position.longitude}");
       // print("Time: ${DateTime.now()}");
 
-      await FirebaseFirestore.instance.collection("locations").add({
-        "lat": position.latitude,
-        "lng": position.longitude,
-        "timestamp": FieldValue.serverTimestamp(),
-      });
-
+      // await FirebaseFirestore.instance.collection("locations").add({
+      //   "lat": position.latitude,
+      //   "lng": position.longitude,
+      //   "timestamp": FieldValue.serverTimestamp(),
+      // });
 
     } catch (e) {
     }

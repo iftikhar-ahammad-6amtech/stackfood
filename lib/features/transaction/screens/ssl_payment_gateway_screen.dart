@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_sslcommerz/model/SSLCSdkType.dart';
 import 'package:flutter_sslcommerz/model/SSLCommerzInitialization.dart';
@@ -17,18 +19,17 @@ class SSLPaymentGatewayScreen extends StatefulWidget {
 }
 
 class _SSLPaymentGatewayScreenState extends State<SSLPaymentGatewayScreen> {
-  double totalPrice = 1.0;
+  double totalAmount = 1.0;
 
   void sslCommerzPayment() async {
     Sslcommerz sslcommerz = Sslcommerz(
       initializer: SSLCommerzInitialization(
-        multi_card_name: "visa,master,bkash",
         currency: SSLCurrencyType.BDT,
         product_category: "Digital Product",
         sdkType: SSLCSdkType.TESTBOX,
-        store_id: "9pmte68d133d6d9c03",
-        store_passwd: "9pmte68d133d6d9c03@ssl",
-        total_amount: totalPrice,
+        store_id: "9pmte68e4b4bb60579",
+        store_passwd: "9pmte68e4b4bb60579@ssl",
+        total_amount: totalAmount,
         tran_id: "TestTRX001",
       ),
     );

@@ -142,7 +142,7 @@ class CartController extends GetxController implements GetxService {
       CartModel cart = _cartList[i];
 
       Map<String, int> localQuantities =
-          await Get.find<ProductController>().getLocalVariationQuantitiesForDisplay(cart.product?.id, cart.variations ?? [], cart.product);
+      await Get.find<ProductController>().getLocalVariationQuantitiesForDisplay(cart.product?.id, cart.variations ?? [], cart.product);
 
       if (localQuantities.isNotEmpty && cart.product?.variations != null) {
         for (int varIndex = 0; varIndex < cart.product!.variations!.length; varIndex++) {
@@ -305,7 +305,7 @@ class CartController extends GetxController implements GetxService {
     // _isLoading = true;
     // update();
     bool success =
-        await cartServiceInterface.updateCartQuantityOnline(cartId, price, quantity, AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
+    await cartServiceInterface.updateCartQuantityOnline(cartId, price, quantity, AuthHelper.isLoggedIn() ? null : AuthHelper.getGuestId());
     if (success) {
       getCartDataOnline();
       calculationCart();
