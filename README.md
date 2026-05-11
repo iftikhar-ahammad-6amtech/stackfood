@@ -1,18 +1,20 @@
-# Stackfood Multivendor App
+# Bubble Weight Scale
 
-A new Flutter application.
+A fun Flutter-based simulation featuring realistic ball stacking on a scale. Built with GetX state management and MVVM architecture, used custom-painted UI elements and real-time physics calculations.
 
-## Getting Started
+## Preview
 
-This project is a starting point for a Flutter application.
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/d0a2db3e-f133-45c2-bb04-7a4b93192fda" controls autoplay loop muted width="300"></video>
+</div>
 
-This project will run in  [Flutter SDK 3.32.7]
+### Custom Painted Elements
+- All visual elements are created programmatically using Flutter's CustomPainter:
 
-A few resources to get you started if this is your first Flutter project:
+### Physics Implementation
+- Gravity simulation, realistic falling motion
+- collision detection between balls, Boundary detection and rolloff behavior
+- stacking mechanics, Velocity dampening with friction effects
 
-- [Lab: Write your first Flutter app](https://flutter.dev/docs/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://flutter.dev/docs/cookbook)
-
-For help getting started with Flutter, view our
-[online documentation](https://flutter.dev/docs), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Prerequisites
+- Flutter: `3.41.6`
